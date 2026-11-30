@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="is">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rekstrarlausnir – Þinn rekstur á næsta þrep</title>
+  <meta name="description" content="Rekstrarlausnir veitir ráðgjöf og lausnir í rekstri, innviðum og stafrænni umbreytingu, og þróar vörur og hugbúnað á stærri mælikvarða. Rekstrarlausnir er vörumerki BG Mos ehf.">
+  <link rel="icon" href="assets/logo-nav.png" type="image/png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Source+Sans+3:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --teal: #357f8e;
+      --teal-dark: #1d5560;
+      --teal-deep: #0e2f36;
+      --ink: #122126;
+      --muted: #4d5f64;
+      --purple: #6c44a6;
+      --blue: #355a97;
+      --paper: #f7f6f2;
+      --sand: #efece6;
+      --line: #d8d3c8;
+      --white: #ffffff;
+      --max: 1120px;
+      --sans: "Source Sans 3", "Segoe UI", system-ui, -apple-system, Helvetica, Arial, sans-serif;
+      --display: "Outfit", "Source Sans 3", system-ui, sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: var(--sans);
+      color: var(--ink);
+      background: var(--paper);
+      line-height: 1.6;
+      font-size: 1.0625rem;
+    }
+    img { max-width: 100%; height: auto; display: block; }
+    a { color: var(--teal-dark); }
+    a:hover { color: var(--purple); }
+    .wrap { width: min(var(--max), calc(100% - 2.5rem)); margin-inline: auto; }
+    .skip {
+      position: absolute; left: -999px; top: 0;
+    }
+    .skip:focus { left: 1rem; top: 1rem; z-index: 100; background: #fff; padding: .5rem 1rem; }
+
+    header {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(247, 246, 242, .92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--line);
+    }
+    .nav {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 1.25rem; min-height: 4.25rem;
+    }
+    .logo img { height: 46px; width: auto; }
+    .logo { display: flex; align-items: center; text-decoration: none; }
+    nav ul { display: flex; gap: 1.5rem; list-style: none; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+    nav a {
+      text-decoration: none; color: var(--ink); font-weight: 600;
+      font-family: var(--display); font-size: .95rem; letter-spacing: .01em;
+    }
+    nav a:hover { color: var(--teal); }
+    .nav-cta {
+      background: var(--teal); color: #fff !important;
+      padding: .45rem 1rem; border-radius: 999px;
+    }
+    .nav-cta:hover { background: var(--teal-dark); color: #fff !important; }
+
+    .hero {
+      position: relative; color: var(--ink);
+      min-height: 78vh;
+      display: flex; align-items: flex-end;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse 70% 55% at 88% 8%, rgba(108, 68, 166, .10), transparent 58%),
+        radial-gradient(ellipse 65% 70% at 8% 92%, rgba(53, 127, 142, .14), transparent 55%),
+        linear-gradient(165deg, #fbfcfd 0%, #f3f8f9 45%, #e7f2f4 100%);
+    }
+    .hero-bg {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      pointer-events: none; z-index: 0;
+    }
+    .hero-inner { position: relative; z-index: 1; padding: 7.5rem 0 5rem; max-width: 42rem; }
+    .eyebrow {
+      font-family: var(--display); font-weight: 600; letter-spacing: .14em;
+      text-transform: uppercase; font-size: .78rem; color: var(--teal); margin-bottom: 1rem;
+    }
+    .hero h1 {
+      font-family: var(--display); font-weight: 600;
+      font-size: clamp(2.4rem, 5.4vw, 4.15rem);
+      line-height: 1.08; letter-spacing: -.03em; margin-bottom: .85rem;
+    }
+    .hero .en {
+      font-size: 1.05rem; color: var(--teal-dark); font-weight: 400;
+      margin-bottom: 1.35rem; max-width: 36rem;
+    }
+    .hero p.lead {
+      font-size: 1.16rem; color: var(--muted); max-width: 38rem; margin-bottom: 2rem;
+    }
+    .btn {
+      display: inline-flex; align-items: center; gap: .4rem;
+      font-family: var(--display); font-weight: 600; text-decoration: none;
+      padding: .8rem 1.35rem; border-radius: 999px; font-size: 1rem;
+    }
+    .btn-primary { background: var(--teal); color: #fff; }
+    .btn-primary:hover { background: var(--teal-dark); color: #fff; }
+    .btn-ghost { color: var(--teal-deep); border: 1px solid rgba(53, 127, 142, .45); margin-left: .6rem; }
+    .btn-ghost:hover { background: rgba(53, 127, 142, .08); color: var(--teal-deep); }
+
+    section { padding: 5rem 0; }
+    .kicker {
+      font-family: var(--display); font-weight: 600; letter-spacing: .14em;
+      text-transform: uppercase; font-size: .75rem; color: var(--teal); margin-bottom: .7rem;
+    }
+    h2 {
+      font-family: var(--display); font-weight: 600;
+      font-size: clamp(1.7rem, 3vw, 2.35rem);
+      letter-spacing: -.02em; line-height: 1.2; margin-bottom: 1rem;
+    }
+    h3 {
+      font-family: var(--display); font-weight: 600;
+      font-size: 1.2rem; letter-spacing: -.01em; margin-bottom: .4rem;
+    }
+    .lede { font-size: 1.12rem; color: var(--muted); max-width: 40rem; }
+
+    .about { background: var(--white); }
+    .about-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 3.5rem; align-items: start;
+    }
+    .about p + p { margin-top: 1rem; }
+    .az {
+      display: flex; gap: 1.25rem; flex-wrap: wrap; margin-top: 2rem;
+    }
+    .az div {
+      flex: 1 1 9rem; background: var(--paper); border: 1px solid var(--line);
+      padding: 1rem 1.1rem; border-radius: 14px;
+    }
+    .az strong { display: block; font-family: var(--display); color: var(--teal-dark); margin-bottom: .2rem; }
+
+    .services { background: var(--paper); }
+    .cards {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.15rem; margin-top: 2.25rem;
+    }
+    .cards article {
+      background: var(--white); border: 1px solid var(--line);
+      border-radius: 16px; padding: 1.45rem 1.5rem 1.5rem;
+    }
+    .cards article.wide { grid-column: 1 / -1; }
+    .num {
+      font-family: var(--display); font-weight: 600; color: var(--purple);
+      font-size: .82rem; letter-spacing: .08em; margin-bottom: .45rem;
+    }
+    .cards p { color: var(--muted); }
+
+    .portfolio { background: var(--teal-deep); color: #eef4f3; }
+    .portfolio .kicker { color: #9fd0c8; }
+    .portfolio h2, .portfolio h3 { color: #fff; }
+    .portfolio .lede { color: #c5d6d4; }
+    .folio {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.1rem; margin-top: 2.25rem;
+    }
+    .folio article {
+      background: rgba(255,255,255,.05);
+      border: 1px solid rgba(255,255,255,.12);
+      border-radius: 16px; padding: 1.35rem 1.4rem;
+    }
+    .folio p { color: #c9d8d6; }
+
+    .process { background: var(--white); }
+    .steps {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-top: 2.25rem; counter-reset: step;
+    }
+    .steps li {
+      list-style: none; border-top: 2px solid var(--teal);
+      padding-top: 1rem;
+    }
+    .steps li::before {
+      counter-increment: step;
+      content: "0" counter(step);
+      display: block; font-family: var(--display); font-weight: 600;
+      color: var(--teal); font-size: .85rem; margin-bottom: .35rem; letter-spacing: .06em;
+    }
+
+    .contact { background: var(--sand); }
+    .contact-box {
+      display: grid; grid-template-columns: 1.1fr .9fr; gap: 2.5rem; align-items: start;
+    }
+    .mail {
+      font-family: var(--display); font-weight: 600; font-size: 1.55rem;
+      text-decoration: none; color: var(--teal-dark); display: inline-block; margin: 1.1rem 0 1.4rem;
+    }
+    .mail:hover { color: var(--purple); }
+    .meta { color: var(--muted); }
+    .meta strong { color: var(--ink); font-weight: 600; }
+
+    footer {
+      background: var(--ink); color: #c5d0d2;
+      padding: 1.6rem 0;
+      font-size: .92rem;
+    }
+    footer .wrap { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; align-items: center; }
+    footer a { color: #dce9ea; text-decoration: none; }
+    footer a:hover { color: #fff; }
+
+    @media (max-width: 860px) {
+      .about-grid, .contact-box, .cards, .folio, .steps { grid-template-columns: 1fr; }
+      .cards article.wide { grid-column: auto; }
+      .steps { grid-template-columns: 1fr 1fr; }
+      .hero-inner { padding: 6.2rem 0 3.5rem; }
+      .btn-ghost { margin-left: 0; margin-top: .6rem; }
+      nav ul { gap: .9rem; }
+      .logo img { height: 40px; }
+    }
+    .nav-cta-mobile { display: none; }
+    @media (max-width: 560px) {
+      nav ul { display: none; }
+      .nav-cta-mobile { display: inline-flex; }
+      .steps { grid-template-columns: 1fr; }
+    }
+  </style>
+<style>.portfolio .folio{grid-template-columns:repeat(4,1fr)}@media(max-width:900px){.portfolio .folio{grid-template-columns:repeat(2,1fr)}}@media(max-width:560px){.portfolio .folio{grid-template-columns:1fr}}</style></head>
+<body>
+  <a class="skip" href="#efni">Fara beint í efni</a>
+  <header>
+    <div class="wrap nav">
+      <a class="logo" href="#top" aria-label="Rekstrarlausnir, forsíða">
+        <img src="assets/logo-nav.png" width="480" height="288" alt="Rekstrarlausnir">
+      </a>
+      <a class="btn nav-cta nav-cta-mobile" href="#samband">Hafa samband</a>
+      <nav aria-label="Aðalvalmynd">
+        <ul>
+          <li><a href="#thjonusta">Þjónusta</a></li>
+          <li><a href="#verkefni">Verkefni</a></li>
+          <li><a href="#ferlid">Ferlið</a></li>
+          <li><a class="nav-cta" href="#samband">Hafa samband</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero" aria-label="Aðalsýn">
+      <svg class="hero-bg" viewBox="0 0 1440 900" preserveAspectRatio="xMaxYMid slice" aria-hidden="true" focusable="false">
+        <defs>
+          <linearGradient id="nodeFill" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#357f8e"/>
+            <stop offset="100%" stop-color="#6c44a6"/>
+          </linearGradient>
+          <linearGradient id="lineFade" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#357f8e" stop-opacity="0"/>
+            <stop offset="40%" stop-color="#357f8e" stop-opacity=".35"/>
+            <stop offset="100%" stop-color="#355a97" stop-opacity=".22"/>
+          </linearGradient>
+        </defs>
+        <!-- faint structural grid, right side -->
+        <g fill="none" stroke="#357f8e" stroke-width="1" opacity=".11">
+          <path d="M720 80h640M720 160h640M720 240h640M720 320h640M720 400h640M720 480h640M720 560h640M720 640h640M720 720h640M720 800h640"/>
+          <path d="M800 40v820M880 40v820M960 40v820M1040 40v820M1120 40v820M1200 40v820M1280 40v820M1360 40v820"/>
+        </g>
+        <!-- network -->
+        <g fill="none" stroke="url(#lineFade)" stroke-width="1.25">
+          <path d="M760 520 L880 380 L1040 300 L1180 240 L1300 200"/>
+          <path d="M820 680 L960 520 L1120 420 L1260 340 L1380 280"/>
+          <path d="M880 380 L960 520 L1040 300 L1120 420 L1180 240 L1260 340 L1300 200"/>
+          <path d="M1040 300 L1120 180 L1260 140 L1380 200"/>
+          <path d="M1120 420 L1240 560 L1360 480 L1380 280"/>
+          <path d="M960 520 L1080 700 L1240 560 L1300 700"/>
+          <path d="M1260 340 L1360 480"/>
+          <path d="M1180 240 L1120 180"/>
+        </g>
+        <g fill="#357f8e">
+          <circle cx="880" cy="380" r="4" opacity=".45"/>
+          <circle cx="960" cy="520" r="4" opacity=".4"/>
+          <circle cx="1040" cy="300" r="5" opacity=".55"/>
+          <circle cx="1120" cy="420" r="4" opacity=".45"/>
+          <circle cx="1180" cy="240" r="4.5" opacity=".5"/>
+          <circle cx="1260" cy="340" r="4" opacity=".45"/>
+          <circle cx="1300" cy="200" r="4" opacity=".4"/>
+          <circle cx="1120" cy="180" r="4" opacity=".4"/>
+          <circle cx="1260" cy="140" r="3.5" opacity=".35"/>
+          <circle cx="1380" cy="200" r="3.5" opacity=".35"/>
+          <circle cx="1240" cy="560" r="4" opacity=".4"/>
+          <circle cx="1360" cy="480" r="4" opacity=".4"/>
+          <circle cx="1380" cy="280" r="3.5" opacity=".35"/>
+          <circle cx="1080" cy="700" r="3.5" opacity=".3"/>
+          <circle cx="1300" cy="700" r="3.5" opacity=".3"/>
+          <circle cx="820" cy="680" r="3.5" opacity=".25"/>
+          <circle cx="760" cy="520" r="3" opacity=".2"/>
+        </g>
+        <g fill="url(#nodeFill)">
+          <circle cx="1040" cy="300" r="9" opacity=".22"/>
+          <circle cx="1180" cy="240" r="11" opacity=".18"/>
+          <circle cx="1260" cy="340" r="8" opacity=".2"/>
+        </g>
+      </svg>
+      <div class="wrap hero-inner" id="efni">
+        <p class="eyebrow">Rekstrarlausnir</p>
+        <h1>Þinn rekstur á næsta þrep</h1>
+        <p class="en">Operations, infrastructure, digital transformation, and large-scale product and software development.</p>
+        <p class="lead">Við vinnum með fyrirtækjum, stofnunum og sveitarfélögum að lausnum í rekstri, innviðum og stafrænni umbreytingu, og þróum vörur og hugbúnað á stærri mælikvarða. Við greinum ferla, fylgjum málum eftir og tökum verkefni alla leið.</p>
+        <a class="btn btn-primary" href="mailto:saga@rekstrarlausnir.is">Hafa samband</a>
+        <a class="btn btn-ghost" href="#thjonusta">Skoða þjónustu</a>
+      </div>
+    </section>
+
+    <section class="about" id="um-okkur">
+      <div class="wrap about-grid">
+        <div>
+          <p class="kicker">Um okkur</p>
+          <h2>Hugsjónir í verk</h2>
+        </div>
+        <div>
+          <p>Við vitum hvernig það er að sitja með góða hugmynd og vita ekki hvert fyrsta skrefið er, og hvernig dagleg verkefni geta hægt á þróun og nýjungum.</p>
+          <p>Við tökum reksturinn með þér frá A til Ö, með nýrri sýn, snjallari kerfum og lausnum sem vaxa með þér.</p>
+          <div class="az">
+            <div><strong>Frá hugmynd</strong>Við vinnum með þér að móta hana og meta.</div>
+            <div><strong>Að áætlun</strong>Skýr skref sem auðvelt er að fylgja.</div>
+            <div><strong>Í framkvæmd</strong>Við tökum verkefnið alla leið.</div>
+            <div><strong>Með eftirfylgd</strong>Við fylgjum árangrinum eftir sem hluta af þjónustunni.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="services" id="thjonusta">
+      <div class="wrap">
+        <p class="kicker">Þjónusta</p>
+        <h2>Kjarninn í því sem við gerum</h2>
+        <p class="lede">Þjónustan snýr að rekstri, innviðum, stafrænni umbreytingu og vöru- og hugbúnaðarþróun á stærri mælikvarða. Umfang er ákveðið í sameiningu eftir fyrsta samtal.</p>
+        <div class="cards">
+          <article>
+            <p class="num">01</p>
+            <h3>Rekstur og hagræðing</h3>
+            <p>Við greinum ferla og verklag, finnum arðbærari leiðir og styðjum við hagræðingu í rekstri – og fylgjum árangrinum eftir.</p>
+          </article>
+          <article>
+            <p class="num">02</p>
+            <h3>Innviðir</h3>
+            <p>Við kortleggjum innviði, greinum stöðuna og leggjum til raunhæfar úrbætur sem styrkja reksturinn til lengri tíma.</p>
+          </article>
+          <article>
+            <p class="num">03</p>
+            <h3>Stafræn umbreyting</h3>
+            <p>Við styðjum við stafræna umbreytingu, sjálfvirkni og innleiðingu lausna sem spara tíma í daglegum rekstri.</p>
+          </article>
+          <article>
+            <p class="num">04</p>
+            <h3>Vöru- og hugbúnaðarþróun á stærri mælikvarða</h3>
+            <p>Við þróum vörur og hugbúnað á stærri mælikvarða – frá hugmynd og hönnun til framkvæmdar, innleiðingar og eftirfylgdar.</p>
+          </article>
+          <article>
+            <p class="num">05</p>
+            <h3>Innviðir og skjólstæðingakerfi fyrir stærri fyrirtæki</h3>
+            <p>Við byggjum upp innviði og skjólstæðingakerfi sem tala saman, frá stjórnanda til notanda. Hvert kerfi er sniðið að þínum þörfum, svo allir sjái það sem skiptir þá máli.</p>
+          </article>
+          <article>
+            <p class="num">06</p>
+            <h3>InfraView SI</h3>
+            <p>SI-lausn til yfirsýnar yfir rekstur og innviði. Við vinnum með stofnunum og fyrirtækjum að því að sjá heildarmyndina og taka betri ákvarðanir.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="portfolio" id="verkefni">
+      <div class="wrap">
+        <p class="kicker">Verkefni</p>
+        <h2>Fyrri vinna, í takt við sýnina</h2>
+        <p class="lede">Stutt yfirlit yfir verkefni sem sýn okkar byggir á.</p>
+        <div class="folio">
+          <article>
+            <h3>Uppbygging öryggiskerfa</h3>
+            <p>Skipulag og uppbygging öryggisferla á stórum og fjölsóttum ferðamannastað.</p>
+          </article>
+          <article>
+            <h3>Matvælaframleiðsla fyrir skóla</h3>
+            <p>Uppbygging framleiðslu skólamáltíða þar sem veltan þrefaldaðist.</p>
+          </article>
+          <article>
+            <h3>Verslunar- og veitingastjórnun</h3>
+            <p>Stjórnun verslana og veitingastaða, með áherslu á skipulag, starfsfólk og traustan daglegan rekstur.</p>
+          </article>
+          <article>
+            <h3>Uppbygging gististaða fyrir ferðamenn</h3>
+            <p>Uppbygging og rekstur gististaða, frá aðstöðu og móttöku til bókunarkerfa og þjónustu við gesti.</p>
+          </article>
+          <article>
+            <h3>Sjálfvirknivæðing með snjalllausnum</h3>
+            <p>Sjálfvirkni og snjalllausnir sem létta á daglegum verkefnum og gefa meiri tíma í þróun og nýsköpun.</p>
+          </article>
+          <article>
+            <h3>InfraView SI hugbúnaður</h3>
+            <p>SI-lausn til yfirsýnar yfir rekstur og innviði, þróuð til nota hjá stofnunum og í rekstri.</p>
+          </article>
+          <article>
+            <h3>Binary Brilliance</h3>
+            <p>Tækni- og hugbúnaðarþróun í samstarfi við stærri aðila, unnin í trúnaði frá hugmynd að lausn.</p>
+          </article>
+          <article>
+            <h3>Vörumerki, vöruþróun og framleiðsla</h3>
+            <p>Uppbygging fjölbreyttra vörumerkja og vara, með hönnun, þróun og framleiðslu frá A til Ö í samstarfi við erlenda birgja.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="process" id="ferlid">
+      <div class="wrap">
+        <p class="kicker">Ferlið</p>
+        <h2>Skýrt ferli frá fyrsta samtali</h2>
+        <p class="lede">Hver rekstur er einstakur, en þjónustan fylgir einföldu og gagnsæju ferli svo þú vitir alltaf hvar málin standa.</p>
+        <ol class="steps">
+          <li><h3>Samtal</h3><p>Við byrjum á samtali um reksturinn, markmiðin og áskoranirnar.</p></li>
+          <li><h3>Greining</h3><p>Við förum yfir stöðuna og greinum hvar tækifærin liggja.</p></li>
+          <li><h3>Áætlun</h3><p>Við setjum saman skýra áætlun með skrefum og tímaramma.</p></li>
+          <li><h3>Framkvæmd og eftirfylgd</h3><p>Við fylgjum áætluninni, tökum verkefnið alla leið með þér og fylgjum árangrinum eftir sem áframhaldandi þjónusta.</p></li>
+                    <li><h3>Sveigjanlegt samstarf</h3><p>Við erum opin fyrir samkomulagi um verð og vinnum með sprotafyrirtækjum. Í stærri vöruþróun getum við samið um hlutdeild í tekjum af vörunni í stað greiðslu strax, þar til sönnun á virkni liggur fyrir. Við vinnum með þér.</p></li>
+          <li><h3>Mælum árangur og horfum fram á við</h3><p>Við mælum árangurinn, mótum framtíðaráætlun og höldum þróunarvinnunni áfram svo næsti árangur byggi á þeim síðasta.</p></li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="contact" id="samband">
+      <div class="wrap contact-box">
+        <div>
+          <p class="kicker">Hafa samband</p>
+          <h2>Byrjum á samtali</h2>
+          <p class="lede">Segðu okkur frá hugmyndinni, rekstrinum eða verkefninu. Við finnum tíma, hlustum og vinnum með þér að næsta skrefi.</p>
+          <a class="mail" href="mailto:saga@rekstrarlausnir.is">saga@rekstrarlausnir.is</a>
+        </div>
+        <div class="meta">
+          <p><strong>Berglind Saga Bjarnadóttir</strong></p>
+          <p>Rekstrarlausnir</p>
+          <p>BG Mos ehf. · kt. 561122-1800</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <p>© 2026 Rekstrarlausnir · BG Mos ehf.</p>
+      <p><a href="mailto:saga@rekstrarlausnir.is">saga@rekstrarlausnir.is</a> · rekstrarlausnir.is</p>
+    </div>
+  </footer>
+</body>
+</html>
