@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="is">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Lestramenni · Raddstúdíó</title>
+  <meta name="description" content="Taktu upp þína eigin rödd fyrir sjálfstæða SI-raddvél Lestramennis.">
+  <meta name="theme-color" content="#2f6f7e">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .studio-back {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--teal-dark);
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.95rem;
+      margin-bottom: 6px;
+    }
+    .studio-back:hover { text-decoration: underline; }
+    .field-grid { display: grid; gap: 12px; margin-top: 12px; }
+    .field label { display: block; font-weight: 700; font-size: 0.95rem; margin-bottom: 6px; color: var(--ink); }
+    .field input[type="text"], .field input[type="email"] {
+      width: 100%;
+      box-sizing: border-box;
+      font: inherit;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 2px solid #d9cbb3;
+      background: #fffdf9;
+      color: var(--ink);
+      min-height: 48px;
+    }
+    .field input:focus { outline: none; border-color: var(--teal); }
+    .role-row { display: flex; flex-wrap: wrap; gap: 10px; }
+    .role-row .chip { flex: 1 1 170px; text-align: center; }
+    .royalty-box {
+      margin-top: 8px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: #f3efe6;
+      border: 1px solid var(--line);
+      display: grid;
+      gap: 10px;
+    }
+    .progress-wrap { margin: 10px 0 14px; }
+    .progress-meta { display: flex; justify-content: space-between; font-size: 0.92rem; color: var(--muted); font-weight: 700; margin-bottom: 6px; }
+    .progress-track { height: 12px; border-radius: 999px; background: #e9e0d0; overflow: hidden; }
+    .progress-fill { height: 100%; width: 0%; background: var(--teal); transition: width 0.25s ease; }
+    .pill-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+    .step-pill {
+      min-width: 38px;
+      min-height: 38px;
+      border-radius: 999px;
+      border: 2px solid #d9cbb3;
+      background: #fff;
+      color: var(--teal-dark);
+      font: inherit;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+    .step-pill.current { border-color: var(--teal); background: #e6f1f3; }
+    .step-pill.done { background: var(--teal); color: #fff; border-color: var(--teal); }
+    .prompt-box {
+      background: #fff9ee;
+      border: 2px solid #e5d5b5;
+      border-radius: 18px;
+      padding: 20px 18px;
+      font-size: 1.25rem;
+      line-height: 1.5;
+      font-weight: 600;
+      color: var(--ink);
+      margin: 10px 0 14px;
+    }
+    .meter-wrap { margin: 10px 0 14px; }
+    .meter-track {
+      height: 14px;
+      border-radius: 999px;
+      background: #ede6d8;
+      overflow: hidden;
+      border: 1px solid #dfd4c0;
+    }
+    .meter-bar {
+      height: 100%;
+      width: 4%;
+      background: linear-gradient(90deg, #2f6f7e 0%, #4da18d 70%, #d9822b 100%);
+      transition: width 0.06s linear;
+    }
+    .rec-btn {
+      background: #c84b31;
+      color: #fff;
+      font-weight: 700;
+    }
+    .rec-btn:hover { background: #a83b24; }
+    .rec-btn.recording {
+      background: #9c2b1a;
+      box-shadow: 0 0 0 6px rgba(200, 75, 49, 0.22);
+    }
+    .preview-box {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 14px;
+      background: #f6f3ec;
+      display: grid;
+      gap: 10px;
+    }
+    .preview-box audio { width: 100%; }
+    .consent-label {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: #f6f3ec;
+      border: 1px solid var(--line);
+      cursor: pointer;
+      font-size: 0.96rem;
+      line-height: 1.45;
+    }
+    .consent-label input {
+      width: 22px;
+      height: 22px;
+      margin-top: 2px;
+      accent-color: var(--teal);
+      flex-shrink: 0;
+    }
+    .status-banner {
+      margin-top: 10px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: #e6f1f3;
+      color: var(--teal-dark);
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+    .status-banner.err { background: #fdecea; color: #9c2b1a; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <img src="icon.svg" alt="" class="brand-icon" width="48" height="48">
+      <div>
+        <a class="studio-back" href="index.html" data-i18n="backLink">← Til baka í Lestramenni</a>
+        <h1 data-i18n="studioTitle">Raddstúdíó</h1>
+        <p class="tagline" data-i18n="studioTagline">Taktu upp 10 stuttar setningar (2–3 mín.) fyrir okkar eigin SI-rödd.</p>
+      </div>
+    </div>
+    <div class="tools">
+      <button type="button" class="chip active" id="uiIs" aria-pressed="true">ÍSL</button>
+      <button type="button" class="chip" id="uiEn" aria-pressed="false">EN</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="card">
+      <p class="eyebrow" data-i18n="step1Eyebrow">Skref 1</p>
+      <h2 data-i18n="setupTitle">Upplýsingar um röddina</h2>
+      <div class="field-grid">
+        <div class="field">
+          <label data-i18n="recLangLabel">Tungumál upptöku</label>
+          <div class="role-row">
+            <button type="button" class="chip active" id="recLangIs" aria-pressed="true">Íslenska</button>
+            <button type="button" class="chip" id="recLangEn" aria-pressed="false">English</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="speakerName" data-i18n="speakerLabel">Nafn raddgjafa</label>
+          <input type="text" id="speakerName" placeholder="t.d. Saga" autocomplete="name">
+        </div>
+        <div class="field">
+          <label data-i18n="roleLabel">Tegund raddar</label>
+          <div class="role-row">
+            <button type="button" class="chip active" id="roleOwn" aria-pressed="true" data-i18n="roleOwn">Okkar eigin rödd</button>
+            <button type="button" class="chip" id="roleRoyalty" aria-pressed="false" data-i18n="roleRoyalty">Raddleyfi (höfundarlaun)</button>
+          </div>
+        </div>
+        <div class="royalty-box hidden" id="royaltyBox">
+          <div class="field">
+            <label for="rightsContact" data-i18n="rightsContactLabel">Netfang eða tengiliður rétthafa</label>
+            <input type="email" id="rightsContact" placeholder="nafn@example.is">
+          </div>
+          <div class="field">
+            <label for="royaltyRef" data-i18n="royaltyRefLabel">Tilvísun / athugasemd um höfundarlaun</label>
+            <input type="text" id="royaltyRef" placeholder="t.d. Raddleyfi 2027">
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <p class="eyebrow" data-i18n="step2Eyebrow">Skref 2</p>
+      <h2 data-i18n="recordTitle">Lesa setningarnar upphátt</h2>
+      <p class="hint" data-i18n="recordHint">Finndu rólegan stað, haltu símanum í venjulegri fjarlægð og lestu eðlilega.</p>
+
+      <div class="progress-wrap">
+        <div class="progress-meta">
+          <span id="progressText">0 / 10</span>
+          <span id="promptCounter">Setning 1 af 10</span>
+        </div>
+        <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+      </div>
+
+      <div class="pill-row" id="pillRow"></div>
+
+      <div class="prompt-box" id="promptText"></div>
+
+      <div class="meter-wrap">
+        <div class="meter-track"><div class="meter-bar" id="meterBar"></div></div>
+      </div>
+
+      <div class="controls">
+        <button type="button" class="btn big rec-btn" id="recBtn">Taka upp</button>
+        <button type="button" class="btn ghost" id="prevPromptBtn" data-i18n="prevPrompt">Fyrri</button>
+        <button type="button" class="btn soft" id="nextPromptBtn" data-i18n="nextPrompt">Næsta</button>
+      </div>
+
+      <div class="preview-box hidden" id="previewBox">
+        <audio id="previewAudio" controls playsinline></audio>
+        <div class="row">
+          <span class="meta" id="clipMeta"></span>
+          <button type="button" class="btn ghost" id="rerecordBtn" data-i18n="rerecord">Taka upp aftur</button>
+        </div>
+      </div>
+
+      <div class="status-banner hidden" id="recStatus"></div>
+    </section>
+
+    <section class="card">
+      <p class="eyebrow" data-i18n="step3Eyebrow">Skref 3</p>
+      <h2 data-i18n="exportTitle">Samþykki og útflutningur</h2>
+      <p class="hint" data-i18n="exportHint">Hladdu niður raddpakkanum (hljóðskrár + samþykkisskrá) til að þjálfa röddina í sjálfstæðu SI-raddvélinni okkar.</p>
+
+      <label class="consent-label">
+        <input type="checkbox" id="consentCheck">
+        <span data-i18n="consentText">Ég staðfesti að þetta er mín eigin rödd og samþykki að upptökurnar megi nota til að þjálfa raddlíkan í SI-raddvél Lestramennis.</span>
+      </label>
+
+      <div class="controls">
+        <button type="button" class="btn big primary" id="exportZipBtn" data-i18n="exportZip">Sækja raddpakka (.zip)</button>
+        <button type="button" class="btn ghost" id="exportManifestBtn" data-i18n="exportManifest">Sækja samþykkisskrá (.json)</button>
+      </div>
+      <div class="status-banner hidden" id="exportStatus"></div>
+    </section>
+  </main>
+
+  <footer>
+    <p>Lestramenni · Rekstrarlausnir</p>
+  </footer>
+
+  <script>
+  (function () {
+    "use strict";
+
+    var PROMPTS = {
+      is: [
+        "Góðan daginn og velkomin. Þetta er hrein upptaka af röddinni minni fyrir Lestramenni.",
+        "Í dag skín sólin yfir borgina og sjórinn er ótrúlega kyrr og blár.",
+        "Þetta er sjötti dagur mánaðarins og veðrið er milt og rólegt.",
+        "Við skulum taka þátt í góðu samtali og hlusta vandlega á hvert einasta orð.",
+        "Þegar bréf eða tölvupóstur berst er þægilegt að láta lesa textann rólega upphátt.",
+        "Í eldhúsinu ilmar nýlagað kaffi, volgt brauð og smjör á hreinu borði.",
+        "Áætlaður kostnaður við verkið er tvær milljónir og fjögur hundruð þúsund krónur.",
+        "Hægt er að stöðva lesturinn hvenær sem er, fara til baka um eina setningu og halda áfram.",
+        "Takk fyrir að gefa þér tíma til að hlusta. Eigðu alveg yndislegan og friðsælan dag.",
+        "Lestramenni notar sjálfstæða SI-raddvél sem vinnur hratt, skýrt og af fullri virðingu við röddina þína."
+      ],
+      en: [
+        "Good day and welcome. This is a clean recording of my own voice for Lestramenni.",
+        "The morning light feels warm and calm across the quiet harbor and the hills.",
+        "This is the sixth day of the month, and the air outside is crisp and clear.",
+        "When a long letter or email arrives, it helps to hear every sentence read aloud.",
+        "Please confirm your attendance before Friday evening at half past six.",
+        "Fresh coffee, warm bread, and a peaceful table make any morning feel lighter.",
+        "The estimated budget for the roof repair is twenty-four thousand dollars.",
+        "You can pause at any time, step back one sentence, or adjust the reading speed.",
+        "Thank you for taking a moment to listen. I hope you have a truly wonderful day.",
+        "Lestramenni runs on our own sovereign SI voice engine, built for clarity and warmth."
+      ]
+    };
+
+    var I18N = {
+      is: {
+        backLink: "← Til baka í Lestramenni",
+        studioTitle: "Raddstúdíó",
+        studioTagline: "Taktu upp 10 stuttar setningar (2–3 mín.) fyrir okkar eigin SI-rödd.",
+        step1Eyebrow: "Skref 1",
+        setupTitle: "Upplýsingar um röddina",
+        recLangLabel: "Tungumál upptöku",
+        speakerLabel: "Nafn raddgjafa",
+        speakerPlaceholder: "t.d. Saga",
+        roleLabel: "Tegund raddar",
+        roleOwn: "Okkar eigin rödd",
+        roleRoyalty: "Raddleyfi (höfundarlaun)",
+        rightsContactLabel: "Netfang eða tengiliður rétthafa",
+        royaltyRefLabel: "Tilvísun / athugasemd um höfundarlaun",
+        step2Eyebrow: "Skref 2",
+        recordTitle: "Lesa setningarnar upphátt",
+        recordHint: "Finndu rólegan stað, haltu símanum í venjulegri fjarlægð og lestu eðlilega.",
+        prevPrompt: "Fyrri",
+        nextPrompt: "Næsta",
+        rerecord: "Taka upp aftur",
+        recStart: "Taka upp",
+        recStop: "Stöðva upptöku",
+        promptOf: "Setning {n} af {total}",
+        recordedOf: "{done} / {total} teknar upp",
+        step3Eyebrow: "Skref 3",
+        exportTitle: "Samþykki og útflutningur",
+        exportHint: "Hladdu niður raddpakkanum (hljóðskrár + samþykkisskrá) til að þjálfa röddina í sjálfstæðu SI-raddvélinni okkar.",
+        consentText: "Ég staðfesti að þetta er mín eigin rödd og samþykki að upptökurnar megi nota til að þjálfa raddlíkan í SI-raddvél Lestramennis.",
+        exportZip: "Sækja raddpakka (.zip)",
+        exportManifest: "Sækja samþykkisskrá (.json)",
+        micUnsupported: "Vafrinn styður ekki hljóðupptöku. Prófaðu Safari á iPhone eða Chrome á tölvu.",
+        micDenied: "Ekki fékkst leyfi fyrir hljóðnema. Leyfðu hljóðnema í stillingum vafrans og reyndu aftur.",
+        recSaved: "Upptaka vistuð! Hlustaðu á hana eða ýttu á Næsta.",
+        needConsent: "Hakaðu við samþykkið hér að ofan áður en þú sækir raddpakkann.",
+        needClip: "Taktu upp að minnsta kosti eina setningu áður en þú flytur út.",
+        exportDone: "Raddpakki sóttur ({count} hljóðskrár + voice-consent-manifest.json).",
+        manifestDone: "Samþykkisskrá sótt (voice-consent-manifest.json)."
+      },
+      en: {
+        backLink: "← Back to Lestramenni",
+        studioTitle: "Voice Studio",
+        studioTagline: "Record 10 short lines (2–3 min) for our own sovereign SI voice.",
+        step1Eyebrow: "Step 1",
+        setupTitle: "Voice details",
+        recLangLabel: "Recording language",
+        speakerLabel: "Speaker name",
+        speakerPlaceholder: "e.g. Saga",
+        roleLabel: "Voice role",
+        roleOwn: "Our own voice",
+        roleRoyalty: "IP Royalty Voice",
+        rightsContactLabel: "Rights holder email or contact",
+        royaltyRefLabel: "Royalty program reference / note",
+        step2Eyebrow: "Step 2",
+        recordTitle: "Read each prompt aloud",
+        recordHint: "Find a quiet room, hold your phone naturally, and speak at a relaxed pace.",
+        prevPrompt: "Previous",
+        nextPrompt: "Next",
+        rerecord: "Re-record",
+        recStart: "Record",
+        recStop: "Stop recording",
+        promptOf: "Prompt {n} of {total}",
+        recordedOf: "{done} / {total} recorded",
+        step3Eyebrow: "Step 3",
+        exportTitle: "Consent & export",
+        exportHint: "Download your voice pack (audio clips + consent manifest) ready for our sovereign SI voice pipeline.",
+        consentText: "I confirm this is my own voice and consent to using these recordings to train a voice model in Lestramenni's SI voice engine.",
+        exportZip: "Download voice pack (.zip)",
+        exportManifest: "Download manifest (.json)",
+        micUnsupported: "This browser does not support audio recording. Try Safari on iPhone or Chrome on desktop.",
+        micDenied: "Microphone permission was denied. Allow microphone access in browser settings and try again.",
+        recSaved: "Clip saved! Play it back or tap Next.",
+        needConsent: "Please tick the consent box above before exporting.",
+        needClip: "Record at least one prompt before exporting.",
+        exportDone: "Voice pack downloaded ({count} clips + voice-consent-manifest.json).",
+        manifestDone: "Consent manifest downloaded (voice-consent-manifest.json)."
+      }
+    };
+
+    var state = {
+      uiLang: "is",
+      recLang: "is",
+      role: "own_voice",
+      index: 0,
+      clips: { is: {}, en: {} },
+      recording: false,
+      recorder: null,
+      stream: null,
+      chunks: [],
+      startedAt: 0,
+      audioCtx: null,
+      analyser: null,
+      rafId: 0
+    };
+
+    function $(id) { return document.getElementById(id); }
+    function t(key) { return (I18N[state.uiLang] && I18N[state.uiLang][key]) || I18N.is[key] || key; }
+    function prompts() { return PROMPTS[state.recLang]; }
+    function clipMap() { return state.clips[state.recLang]; }
+
+    function showBanner(id, msg, isErr) {
+      var el = $(id);
+      if (!msg) { el.classList.add("hidden"); return; }
+      el.textContent = msg;
+      el.classList.toggle("err", !!isErr);
+      el.classList.remove("hidden");
+    }
+
+    function applyUiLang() {
+      document.documentElement.lang = state.uiLang;
+      document.querySelectorAll("[data-i18n]").forEach(function (el) {
+        el.textContent = t(el.getAttribute("data-i18n"));
+      });
+      $("speakerName").placeholder = t("speakerPlaceholder");
+      $("uiIs").classList.toggle("active", state.uiLang === "is");
+      $("uiEn").classList.toggle("active", state.uiLang === "en");
+      $("uiIs").setAttribute("aria-pressed", state.uiLang === "is" ? "true" : "false");
+      $("uiEn").setAttribute("aria-pressed", state.uiLang === "en" ? "true" : "false");
+      renderPrompt();
+    }
+
+    function renderPrompt() {
+      var list = prompts();
+      var clips = clipMap();
+      var done = Object.keys(clips).length;
+      $("progressText").textContent = t("recordedOf").replace("{done}", done).replace("{total}", list.length);
+      $("promptCounter").textContent = t("promptOf").replace("{n}", state.index + 1).replace("{total}", list.length);
+      $("progressFill").style.width = Math.round((done / list.length) * 100) + "%";
+      $("promptText").textContent = list[state.index];
+
+      var pills = $("pillRow");
+      pills.innerHTML = "";
+      list.forEach(function (_, i) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "step-pill" + (i === state.index ? " current" : "") + (clips[i] ? " done" : "");
+        b.textContent = clips[i] ? "✓" : String(i + 1);
+        b.addEventListener("click", function () {
+          if (state.recording) return;
+          state.index = i;
+          showBanner("recStatus", "");
+          renderPrompt();
+        });
+        pills.appendChild(b);
+      });
+
+      var recBtn = $("recBtn");
+      recBtn.textContent = state.recording ? t("recStop") : t("recStart");
+      recBtn.classList.toggle("recording", state.recording);
+      $("prevPromptBtn").disabled = state.recording || state.index === 0;
+      $("nextPromptBtn").disabled = state.recording || state.index >= list.length - 1;
+
+      var clip = clips[state.index];
+      var previewBox = $("previewBox");
+      if (clip && !state.recording) {
+        previewBox.classList.remove("hidden");
+        var audio = $("previewAudio");
+        if (audio.src !== clip.url) audio.src = clip.url;
+        $("clipMeta").textContent = clip.filename + " · " + clip.durationSec.toFixed(1) + "s · " + Math.round(clip.blob.size / 1024) + " KB";
+      } else {
+        previewBox.classList.add("hidden");
+      }
+    }
+
+    function pickMimeType() {
+      if (typeof MediaRecorder === "undefined" || !MediaRecorder.isTypeSupported) return "";
+      var candidates = ["audio/mp4", "audio/webm;codecs=opus", "audio/webm", "audio/ogg;codecs=opus"];
+      for (var i = 0; i < candidates.length; i++) {
+        if (MediaRecorder.isTypeSupported(candidates[i])) return candidates[i];
+      }
+      return "";
+    }
+
+    function extForMime(mime) {
+      if (!mime) return "webm";
+      if (mime.indexOf("mp4") !== -1) return "m4a";
+      if (mime.indexOf("ogg") !== -1) return "ogg";
+      if (mime.indexOf("wav") !== -1) return "wav";
+      return "webm";
+    }
+
+    function stopMeter() {
+      if (state.rafId) cancelAnimationFrame(state.rafId);
+      state.rafId = 0;
+      $("meterBar").style.width = "4%";
+      if (state.audioCtx) {
+        try { state.audioCtx.close(); } catch (e) {}
+        state.audioCtx = null;
+      }
+      state.analyser = null;
+    }
+
+    function startMeter(stream) {
+      try {
+        var Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        state.audioCtx = new Ctx();
+        var src = state.audioCtx.createMediaStreamSource(stream);
+        state.analyser = state.audioCtx.createAnalyser();
+        state.analyser.fftSize = 512;
+        src.connect(state.analyser);
+        var data = new Uint8Array(state.analyser.fftSize);
+        function tick() {
+          if (!state.recording || !state.analyser) return;
+          state.analyser.getByteTimeDomainData(data);
+          var sum = 0;
+          for (var i = 0; i < data.length; i++) {
+            var v = (data[i] - 128) / 128;
+            sum += v * v;
+          }
+          var rms = Math.sqrt(sum / data.length);
+          var pct = Math.min(100, Math.max(4, Math.round(rms * 380)));
+          $("meterBar").style.width = pct + "%";
+          state.rafId = requestAnimationFrame(tick);
+        }
+        tick();
+      } catch (e) {}
+    }
+
+    function stopStream() {
+      if (state.stream) {
+        state.stream.getTracks().forEach(function (tr) { tr.stop(); });
+        state.stream = null;
+      }
+    }
+
+    function toggleRecord() {
+      showBanner("recStatus", "");
+      if (state.recording && state.recorder) {
+        try { state.recorder.stop(); } catch (e) {}
+        return;
+      }
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === "undefined") {
+        showBanner("recStatus", t("micUnsupported"), true);
+        return;
+      }
+      navigator.mediaDevices.getUserMedia({
+        audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
+      }).then(function (stream) {
+        state.stream = stream;
+        state.chunks = [];
+        var mime = pickMimeType();
+        var opts = mime ? { mimeType: mime } : undefined;
+        var rec = new MediaRecorder(stream, opts);
+        state.recorder = rec;
+        state.recording = true;
+        state.startedAt = Date.now();
+        rec.ondataavailable = function (e) {
+          if (e.data && e.data.size > 0) state.chunks.push(e.data);
+        };
+        rec.onstop = function () {
+          var dur = Math.max(0.1, (Date.now() - state.startedAt) / 1000);
+          var finalMime = rec.mimeType || mime || "audio/webm";
+          var blob = new Blob(state.chunks, { type: finalMime });
+          var idx = state.index;
+          var clips = clipMap();
+          if (clips[idx] && clips[idx].url) URL.revokeObjectURL(clips[idx].url);
+          var ext = extForMime(finalMime);
+          var num = String(idx + 1).padStart(2, "0");
+          clips[idx] = {
+            index: idx + 1,
+            prompt: prompts()[idx],
+            blob: blob,
+            url: URL.createObjectURL(blob),
+            mimeType: finalMime,
+            durationSec: dur,
+            filename: "clip-" + num + "." + ext,
+            recordedAt: new Date().toISOString()
+          };
+          state.recording = false;
+          state.recorder = null;
+          stopMeter();
+          stopStream();
+          showBanner("recStatus", t("recSaved"), false);
+          renderPrompt();
+        };
+        rec.start();
+        startMeter(stream);
+        renderPrompt();
+      }).catch(function () {
+        stopMeter();
+        stopStream();
+        showBanner("recStatus", t("micDenied"), true);
+      });
+    }
+
+    function buildManifest() {
+      var speaker = ($("speakerName").value || "").trim() || "unnamed-speaker";
+      var clips = clipMap();
+      var ordered = Object.keys(clips).map(Number).sort(function (a, b) { return a - b; }).map(function (i) {
+        var c = clips[i];
+        return {
+          index: c.index,
+          filename: c.filename,
+          prompt: c.prompt,
+          mime_type: c.mimeType,
+          size_bytes: c.blob.size,
+          duration_sec: Number(c.durationSec.toFixed(2)),
+          recorded_at: c.recordedAt
+        };
+      });
+      return {
+        schema: "lestramenni.voice-consent-manifest.v1",
+        engine_target: "piper-sovereign / xtts-local",
+        created_at: new Date().toISOString(),
+        language: state.recLang === "en" ? "en-US" : "is-IS",
+        speaker_name: speaker,
+        voice_role: state.role,
+        consent: {
+          granted: $("consentCheck").checked,
+          statement: t("consentText"),
+          confirmed_at: new Date().toISOString()
+        },
+        ip_royalty_program: {
+          enabled: state.role === "ip_royalty",
+          rights_holder_contact: ($("rightsContact").value || "").trim() || null,
+          reference_note: ($("royaltyRef").value || "").trim() || null,
+          revenue_share_status: state.role === "ip_royalty" ? "pending_agreement" : "not_applicable"
+        },
+        clips: ordered
+      };
+    }
+
+    // Minimal zero-dependency STORE-mode ZIP builder (1-tap download on iPhone Safari).
+    var CRC_TABLE = (function () {
+      var tbl = new Uint32Array(256);
+      for (var i = 0; i < 256; i++) {
+        var c = i;
+        for (var k = 0; k < 8; k++) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+        tbl[i] = c >>> 0;
+      }
+      return tbl;
+    })();
+
+    function crc32(bytes) {
+      var c = 0xffffffff;
+      for (var i = 0; i < bytes.length; i++) c = CRC_TABLE[(c ^ bytes[i]) & 0xff] ^ (c >>> 8);
+      return (c ^ 0xffffffff) >>> 0;
+    }
+
+    function buildZip(entries) {
+      var enc = new TextEncoder();
+      var localParts = [];
+      var centralParts = [];
+      var offset = 0;
+
+      entries.forEach(function (entry) {
+        var nameBytes = enc.encode(entry.name);
+        var data = entry.data;
+        var crc = crc32(data);
+
+        var lh = new ArrayBuffer(30 + nameBytes.length);
+        var lv = new DataView(lh);
+        lv.setUint32(0, 0x04034b50, true);
+        lv.setUint16(4, 20, true);
+        lv.setUint16(6, 0x0800, true);
+        lv.setUint16(8, 0, true);
+        lv.setUint16(10, 0, true);
+        lv.setUint16(12, 0, true);
+        lv.setUint32(14, crc, true);
+        lv.setUint32(18, data.length, true);
+        lv.setUint32(22, data.length, true);
+        lv.setUint16(26, nameBytes.length, true);
+        lv.setUint16(28, 0, true);
+        new Uint8Array(lh, 30).set(nameBytes);
+        localParts.push(new Uint8Array(lh), data);
+
+        var ch = new ArrayBuffer(46 + nameBytes.length);
+        var cv = new DataView(ch);
+        cv.setUint32(0, 0x02014b50, true);
+        cv.setUint16(4, 20, true);
+        cv.setUint16(6, 20, true);
+        cv.setUint16(8, 0x0800, true);
+        cv.setUint16(10, 0, true);
+        cv.setUint16(12, 0, true);
+        cv.setUint16(14, 0, true);
+        cv.setUint32(16, crc, true);
+        cv.setUint32(20, data.length, true);
+        cv.setUint32(24, data.length, true);
+        cv.setUint16(28, nameBytes.length, true);
+        cv.setUint16(30, 0, true);
+        cv.setUint16(32, 0, true);
+        cv.setUint16(34, 0, true);
+        cv.setUint16(36, 0, true);
+        cv.setUint32(38, 0, true);
+        cv.setUint32(42, offset, true);
+        new Uint8Array(ch, 46).set(nameBytes);
+        centralParts.push(new Uint8Array(ch));
+
+        offset += 30 + nameBytes.length + data.length;
+      });
+
+      var centralSize = centralParts.reduce(function (s, p) { return s + p.length; }, 0);
+      var eocd = new ArrayBuffer(22);
+      var ev = new DataView(eocd);
+      ev.setUint32(0, 0x06054b50, true);
+      ev.setUint16(4, 0, true);
+      ev.setUint16(6, 0, true);
+      ev.setUint16(8, entries.length, true);
+      ev.setUint16(10, entries.length, true);
+      ev.setUint32(12, centralSize, true);
+      ev.setUint32(16, offset, true);
+      ev.setUint16(20, 0, true);
+
+      return new Blob(localParts.concat(centralParts, [new Uint8Array(eocd)]), { type: "application/zip" });
+    }
+
+    function triggerDownload(blob, filename) {
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function () {
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }, 1000);
+    }
+
+    function slug(s) {
+      return String(s || "voice").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "voice";
+    }
+
+    $("uiIs").addEventListener("click", function () { state.uiLang = "is"; applyUiLang(); });
+    $("uiEn").addEventListener("click", function () { state.uiLang = "en"; applyUiLang(); });
+
+    $("recLangIs").addEventListener("click", function () {
+      if (state.recording) return;
+      state.recLang = "is";
+      state.index = 0;
+      $("recLangIs").classList.add("active"); $("recLangIs").setAttribute("aria-pressed", "true");
+      $("recLangEn").classList.remove("active"); $("recLangEn").setAttribute("aria-pressed", "false");
+      renderPrompt();
+    });
+    $("recLangEn").addEventListener("click", function () {
+      if (state.recording) return;
+      state.recLang = "en";
+      state.index = 0;
+      $("recLangEn").classList.add("active"); $("recLangEn").setAttribute("aria-pressed", "true");
+      $("recLangIs").classList.remove("active"); $("recLangIs").setAttribute("aria-pressed", "false");
+      renderPrompt();
+    });
+
+    $("roleOwn").addEventListener("click", function () {
+      state.role = "own_voice";
+      $("roleOwn").classList.add("active"); $("roleOwn").setAttribute("aria-pressed", "true");
+      $("roleRoyalty").classList.remove("active"); $("roleRoyalty").setAttribute("aria-pressed", "false");
+      $("royaltyBox").classList.add("hidden");
+    });
+    $("roleRoyalty").addEventListener("click", function () {
+      state.role = "ip_royalty";
+      $("roleRoyalty").classList.add("active"); $("roleRoyalty").setAttribute("aria-pressed", "true");
+      $("roleOwn").classList.remove("active"); $("roleOwn").setAttribute("aria-pressed", "false");
+      $("royaltyBox").classList.remove("hidden");
+    });
+
+    $("recBtn").addEventListener("click", toggleRecord);
+    $("rerecordBtn").addEventListener("click", toggleRecord);
+    $("prevPromptBtn").addEventListener("click", function () {
+      if (state.index > 0 && !state.recording) { state.index--; showBanner("recStatus", ""); renderPrompt(); }
+    });
+    $("nextPromptBtn").addEventListener("click", function () {
+      if (state.index < prompts().length - 1 && !state.recording) { state.index++; showBanner("recStatus", ""); renderPrompt(); }
+    });
+
+    $("exportManifestBtn").addEventListener("click", function () {
+      if (!$("consentCheck").checked) { showBanner("exportStatus", t("needConsent"), true); return; }
+      var manifest = buildManifest();
+      var blob = new Blob([JSON.stringify(manifest, null, 2)], { type: "application/json" });
+      triggerDownload(blob, "voice-consent-manifest.json");
+      showBanner("exportStatus", t("manifestDone"), false);
+    });
+
+    $("exportZipBtn").addEventListener("click", function () {
+      if (!$("consentCheck").checked) { showBanner("exportStatus", t("needConsent"), true); return; }
+      var clips = clipMap();
+      var keys = Object.keys(clips).map(Number).sort(function (a, b) { return a - b; });
+      if (!keys.length) { showBanner("exportStatus", t("needClip"), true); return; }
+
+      var manifest = buildManifest();
+      var manifestBytes = new TextEncoder().encode(JSON.stringify(manifest, null, 2));
+      var entries = [{ name: "voice-consent-manifest.json", data: manifestBytes }];
+
+      Promise.all(keys.map(function (i) {
+        var c = clips[i];
+        return c.blob.arrayBuffer().then(function (ab) {
+          entries.push({ name: c.filename, data: new Uint8Array(ab) });
+        });
+      })).then(function () {
+        var zipBlob = buildZip(entries);
+        var packName = "lestramenni-voice-" + slug(manifest.speaker_name) + "-" + state.recLang + ".zip";
+        triggerDownload(zipBlob, packName);
+        showBanner("exportStatus", t("exportDone").replace("{count}", String(keys.length)), false);
+      });
+    });
+
+    applyUiLang();
+  })();
+  </script>
+</body>
+</html>

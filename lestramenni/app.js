@@ -60,6 +60,8 @@
       docsTitle: "Mín skjöl",
       docsHint: "Skjölin vistast í þessum síma eða tölvu. Þú heldur staðnum þar sem þú varst.",
       footer: "Lestramenni · Rekstrarlausnir",
+      studioLink: "Voice Studio",
+      studioLink: "Raddstúdíó",
       open: "Opna",
       read: "Lesa upphátt",
       remove: "Eyða",
@@ -77,9 +79,9 @@
       shareDenied: "Skjádeiling var ekki leyfð. Þú getur líka tekið skjáskot og valið það hér.",
       voiceMissing: "Engin íslensk rödd fannst á þessu tæki. Á iPhone: opnaðu Stillingar → Aðgengi → Talað efni → Raddir → Íslenska og sæktu rödd. Síðan opnarðu Lestramenni aftur.",
       voiceOk: "Íslensk rödd er tilbúin.",
-      neuralWaiting: "Raddirnar Guðrún og Gunnar eru tilbúnar en bíða eftir raddlyklinum. Á meðan les Lestramenni með innbyggðu rödd tækisins.",
-      neuralDown: "Ekki náðist samband við raddirnar Guðrúnu og Gunnar í augnablikinu. Lestramenni les á meðan með innbyggðu rödd tækisins.",
-      neuralReady: "Guðrún og Gunnar lesa núna með íslenskri rödd.",
+      neuralWaiting: "Raddirnar Salka og Steinn eru tilbúnar um leið og SI-raddvélin tengist. Á meðan les Lestramenni með innbyggðu rödd tækisins.",
+      neuralDown: "Ekki náðist samband við Sölku og Stein í augnablikinu. Lestramenni les á meðan með innbyggðu rödd tækisins.",
+      neuralReady: "Salka og Steinn lesa núna með sjálfstæðri íslenskri SI-rödd.",
       dates: "Dagsetningar",
       amounts: "Upphæðir",
       contacts: "Símar, netföng og tenglar",
@@ -148,9 +150,9 @@
       shareDenied: "Screen sharing was not allowed. You can take a screenshot and choose it here instead.",
       voiceMissing: "No Icelandic voice was found on this device. On iPhone: open Settings → Accessibility → Spoken Content → Voices → Icelandic and download a voice. Then open Lestramenni again.",
       voiceOk: "An Icelandic voice is ready.",
-      neuralWaiting: "Mia and Milo are ready, but they are waiting for the voice key. Until then Lestramenni reads with the device's built-in voice.",
+      neuralWaiting: "Mia and Milo are ready once the SI voice server is connected. Until then Lestramenni reads with the device's built-in voice.",
       neuralDown: "Mia and Milo could not be reached right now. Lestramenni is reading with the device's built-in voice for now.",
-      neuralReady: "Mia and Milo are reading with a clear voice now.",
+      neuralReady: "Mia and Milo are reading with our sovereign SI voice now.",
       dates: "Dates",
       amounts: "Amounts",
       contacts: "Phones, emails and links",
@@ -189,19 +191,19 @@
     paused: false,
     speakToken: 0,
     stream: null,
-    neural: { is: "is-IS-GudrunNeural", en: "en-US-AvaNeural" },
+    neural: { is: "is_IS-salka-medium", en: "en_US-amy-medium" },
     ttsDown: false,
     usingAudio: false
   };
 
   var NEURAL_VOICES = {
     is: [
-      { id: "is-IS-GudrunNeural", name: "Guðrún" },
-      { id: "is-IS-GunnarNeural", name: "Gunnar" }
+      { id: "is_IS-salka-medium", name: "Salka" },
+      { id: "is_IS-steinn-medium", name: "Steinn" }
     ],
     en: [
-      { id: "en-US-AvaNeural", name: "Mia" },
-      { id: "en-US-AndrewNeural", name: "Milo" }
+      { id: "en_US-amy-medium", name: "Mia" },
+      { id: "en_US-ryan-medium", name: "Milo" }
     ]
   };
 
@@ -286,8 +288,8 @@
     var key = voice + "|" + rate + "|" + text;
     if (ttsCache[key]) return ttsCache[key];
     var ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
-    var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 20000);
-    var pr = fetch(ttsBase() + "/api/speak", {
+    var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 45000);
+    var pr = fetch(ttsBase() + "/api/tts", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ text: text, voice: voice, rate: rate }),
