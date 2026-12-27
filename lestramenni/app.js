@@ -79,9 +79,9 @@
       shareDenied: "Skjádeiling var ekki leyfð. Þú getur líka tekið skjáskot og valið það hér.",
       voiceMissing: "Engin íslensk rödd fannst á þessu tæki. Á iPhone: opnaðu Stillingar → Aðgengi → Talað efni → Raddir → Íslenska og sæktu rödd. Síðan opnarðu Lestramenni aftur.",
       voiceOk: "Íslensk rödd er tilbúin.",
-      neuralWaiting: "Raddirnar Salka og Steinn eru tilbúnar um leið og SI-raddvélin tengist. Á meðan les Lestramenni með innbyggðu rödd tækisins.",
-      neuralDown: "Ekki náðist samband við Sölku og Stein í augnablikinu. Lestramenni les á meðan með innbyggðu rödd tækisins.",
-      neuralReady: "Salka og Steinn lesa núna með sjálfstæðri íslenskri SI-rödd.",
+      neuralWaiting: "Raddirnar Hún og Hann eru tilbúnar um leið og SI-raddvélin tengist. Á meðan les Lestramenni með innbyggðu rödd tækisins.",
+      neuralDown: "Ekki náðist samband við raddirnar Hún og Hann í augnablikinu. Lestramenni les á meðan með innbyggðu rödd tækisins.",
+      neuralReady: "Hún og Hann lesa núna með sjálfstæðri íslenskri SI-rödd.",
       dates: "Dagsetningar",
       amounts: "Upphæðir",
       contacts: "Símar, netföng og tenglar",
@@ -150,9 +150,9 @@
       shareDenied: "Screen sharing was not allowed. You can take a screenshot and choose it here instead.",
       voiceMissing: "No Icelandic voice was found on this device. On iPhone: open Settings → Accessibility → Spoken Content → Voices → Icelandic and download a voice. Then open Lestramenni again.",
       voiceOk: "An Icelandic voice is ready.",
-      neuralWaiting: "Mia and Milo are ready once the SI voice server is connected. Until then Lestramenni reads with the device's built-in voice.",
-      neuralDown: "Mia and Milo could not be reached right now. Lestramenni is reading with the device's built-in voice for now.",
-      neuralReady: "Mia and Milo are reading with our sovereign SI voice now.",
+      neuralWaiting: "Her and Him are ready once the SI voice server is connected. Until then Lestramenni reads with the device's built-in voice.",
+      neuralDown: "Her and Him could not be reached right now. Lestramenni is reading with the device's built-in voice for now.",
+      neuralReady: "Her and Him are reading with our sovereign SI voice now.",
       dates: "Dates",
       amounts: "Amounts",
       contacts: "Phones, emails and links",
@@ -198,12 +198,12 @@
 
   var NEURAL_VOICES = {
     is: [
-      { id: "is_IS-salka-medium", name: "Salka" },
-      { id: "is_IS-steinn-medium", name: "Steinn" }
+      { id: "is_IS-salka-medium", name: "Hún" },
+      { id: "is_IS-steinn-medium", name: "Hann" }
     ],
     en: [
-      { id: "en_US-amy-medium", name: "Mia" },
-      { id: "en_US-ryan-medium", name: "Milo" }
+      { id: "en_US-amy-medium", name: "Her" },
+      { id: "en_US-ryan-medium", name: "Him" }
     ]
   };
 
