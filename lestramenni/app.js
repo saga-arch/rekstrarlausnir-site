@@ -77,6 +77,9 @@
       shareDenied: "Skjádeiling var ekki leyfð. Þú getur líka tekið skjáskot og valið það hér.",
       voiceMissing: "Engin íslensk rödd fannst á þessu tæki. Á iPhone: opnaðu Stillingar → Aðgengi → Talað efni → Raddir → Íslenska og sæktu rödd. Síðan opnarðu Lestramenni aftur.",
       voiceOk: "Íslensk rödd er tilbúin.",
+      neuralWaiting: "Raddirnar Guðrún og Gunnar eru tilbúnar en bíða eftir raddlyklinum. Á meðan les Lestramenni með innbyggðu rödd tækisins.",
+      neuralDown: "Ekki náðist samband við raddirnar Guðrúnu og Gunnar í augnablikinu. Lestramenni les á meðan með innbyggðu rödd tækisins.",
+      neuralReady: "Guðrún og Gunnar lesa núna með íslenskri rödd.",
       dates: "Dagsetningar",
       amounts: "Upphæðir",
       contacts: "Símar, netföng og tenglar",
@@ -145,6 +148,9 @@
       shareDenied: "Screen sharing was not allowed. You can take a screenshot and choose it here instead.",
       voiceMissing: "No Icelandic voice was found on this device. On iPhone: open Settings → Accessibility → Spoken Content → Voices → Icelandic and download a voice. Then open Lestramenni again.",
       voiceOk: "An Icelandic voice is ready.",
+      neuralWaiting: "Mia and Milo are ready, but they are waiting for the voice key. Until then Lestramenni reads with the device's built-in voice.",
+      neuralDown: "Mia and Milo could not be reached right now. Lestramenni is reading with the device's built-in voice for now.",
+      neuralReady: "Mia and Milo are reading with a clear voice now.",
       dates: "Dates",
       amounts: "Amounts",
       contacts: "Phones, emails and links",
@@ -165,6 +171,8 @@
     scale: "lestramenni.scale",
     speed: "lestramenni.speed",
     voice: "lestramenni.voice",
+    neuralIs: "lestramenni.neural.is",
+    neuralEn: "lestramenni.neural.en",
     docs: "lestramenni.docs",
     current: "lestramenni.current"
   };
@@ -180,8 +188,211 @@
     speaking: false,
     paused: false,
     speakToken: 0,
-    stream: null
+    stream: null,
+    neural: { is: "is-IS-GudrunNeural", en: "en-US-AvaNeural" },
+    ttsDown: false,
+    usingAudio: false
   };
+
+  var NEURAL_VOICES = {
+    is: [
+      { id: "is-IS-GudrunNeural", name: "Guðrún" },
+      { id: "is-IS-GunnarNeural", name: "Gunnar" }
+    ],
+    en: [
+      { id: "en-US-AvaNeural", name: "Mia" },
+      { id: "en-US-AndrewNeural", name: "Milo" }
+    ]
+  };
+
+  var ttsCache = {};
+  var ttsOrder = [];
+  var audioEl = null;
+  var audioUnlocked = false;
+  var SILENT_WAV = "data:audio/wav;base64,UklGRiQAAABXQVZFZmF0dHMgAAABAAEAESsAACJWAAACABAAZGF0YQAAAAA=";
+
+  function ttsBase() {
+    var u = window.LESTRAMENNI_TTS_URL;
+    if (typeof u !== "string") return "";
+    u = u.trim().replace(/\/+$/, "");
+    return /^https?:\/\//i.test(u) ? u : "";
+  }
+
+  function neuralChoices() { return NEURAL_VOICES[state.lang === "en" ? "en" : "is"]; }
+
+  function currentNeuralVoice() {
+    var lang = state.lang === "en" ? "en" : "is";
+    var id = state.neural[lang];
+    var ok = neuralChoices().some(function (v) { return v.id === id; });
+    return ok ? id : neuralChoices()[0].id;
+  }
+
+  function neuralActive() { return !!ttsBase() && !state.ttsDown; }
+
+  function renderVoiceButtons() {
+    var list = neuralChoices();
+    var current = currentNeuralVoice();
+    [$("voiceBtnA"), $("voiceBtnB")].forEach(function (btn, i) {
+      var v = list[i];
+      btn.textContent = v.name;
+      btn.setAttribute("data-voice", v.id);
+      var on = v.id === current;
+      btn.setAttribute("aria-pressed", on ? "true" : "false");
+      btn.classList.toggle("active", on);
+    });
+  }
+
+  function chooseNeural(id) {
+    var lang = state.lang === "en" ? "en" : "is";
+    state.neural[lang] = id;
+    save(lang === "en" ? STORE.neuralEn : STORE.neuralIs, id);
+    renderVoiceButtons();
+    updateVoiceNote();
+    if (state.speaking || state.paused) speakFrom(state.index);
+  }
+
+  function getAudio() {
+    if (!audioEl) audioEl = $("ttsAudio") || new Audio();
+    return audioEl;
+  }
+
+  // iOS only lets audio start later if playback began inside a tap. Play a silent clip on the first tap.
+  function unlockAudio() {
+    if (audioUnlocked || !ttsBase()) return;
+    var a = getAudio();
+    try {
+      a.src = SILENT_WAV;
+      var pr = a.play();
+      if (pr && pr.then) pr.then(function () { audioUnlocked = true; }).catch(function () {});
+      else audioUnlocked = true;
+    } catch (e) {}
+  }
+
+  function splitForTts(text) {
+    var max = 1400;
+    var out = [];
+    var rest = String(text || "").trim();
+    while (rest.length > max) {
+      var cut = rest.lastIndexOf(" ", max);
+      if (cut < max / 2) cut = max;
+      out.push(rest.slice(0, cut).trim());
+      rest = rest.slice(cut).trim();
+    }
+    if (rest) out.push(rest);
+    return out;
+  }
+
+  function fetchChunk(text, voice, rate) {
+    var key = voice + "|" + rate + "|" + text;
+    if (ttsCache[key]) return ttsCache[key];
+    var ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+    var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 20000);
+    var pr = fetch(ttsBase() + "/api/speak", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text: text, voice: voice, rate: rate }),
+      signal: ctrl ? ctrl.signal : undefined
+    }).then(function (res) {
+      if (!res.ok) throw new Error("tts " + res.status);
+      return res.blob();
+    }).then(function (blob) {
+      clearTimeout(timer);
+      if (!blob || !blob.size) throw new Error("tts empty");
+      return URL.createObjectURL(blob);
+    }).catch(function (err) {
+      clearTimeout(timer);
+      delete ttsCache[key];
+      throw err;
+    });
+    ttsCache[key] = pr;
+    ttsOrder.push(key);
+    while (ttsOrder.length > 12) {
+      var old = ttsOrder.shift();
+      var oldPr = ttsCache[old];
+      delete ttsCache[old];
+      if (oldPr) oldPr.then(function (url) { URL.revokeObjectURL(url); }).catch(function () {});
+    }
+    return pr;
+  }
+
+  function fetchSentence(index) {
+    if (index < 0 || index >= state.sentences.length) return Promise.resolve([]);
+    var voice = currentNeuralVoice();
+    var rate = Math.max(0.7, Math.min(1.4, Number(state.speed) || 1));
+    var chunks = splitForTts(state.sentences[index]);
+    return Promise.all(chunks.map(function (c) { return fetchChunk(c, voice, rate); }));
+  }
+
+  function prefetch(index) {
+    if (!neuralActive()) return;
+    fetchSentence(index).catch(function () {});
+  }
+
+  function stopAudio() {
+    var a = getAudio();
+    try { a.pause(); } catch (e) {}
+    a.onended = null;
+    a.onerror = null;
+  }
+
+  function playUrl(url, token, done) {
+    if (token !== state.speakToken) return;
+    var a = getAudio();
+    a.onended = function () { if (token === state.speakToken) done(); };
+    a.onerror = function () { if (token === state.speakToken) neuralFailed(token); };
+    a.src = url;
+    var pr = a.play();
+    if (pr && pr.catch) pr.catch(function () { if (token === state.speakToken) neuralFailed(token); });
+  }
+
+  function neuralFailed(token) {
+    if (token !== state.speakToken) return;
+    state.ttsDown = true;
+    state.usingAudio = false;
+    stopAudio();
+    updateVoiceNote();
+    speakDevice(token);
+  }
+
+  function speakNeural(token) {
+    if (token !== state.speakToken) return;
+    if (state.index >= state.sentences.length) {
+      state.speaking = false;
+      state.paused = false;
+      state.usingAudio = false;
+      updatePlayLabels();
+      return;
+    }
+    state.usingAudio = true;
+    var index = state.index;
+    fetchSentence(index).then(function (urls) {
+      if (token !== state.speakToken) return;
+      prefetch(index + 1);
+      var i = 0;
+      function nextChunk() {
+        if (token !== state.speakToken) return;
+        if (i < urls.length) {
+          playUrl(urls[i++], token, nextChunk);
+          return;
+        }
+        if (state.index < state.sentences.length - 1) {
+          state.index++;
+          highlight();
+          rememberIndex();
+          speakNeural(token);
+        } else {
+          state.speaking = false;
+          state.paused = false;
+          state.usingAudio = false;
+          rememberIndex();
+          updatePlayLabels();
+        }
+      }
+      nextChunk();
+    }).catch(function () {
+      neuralFailed(token);
+    });
+  }
 
   function $(id) { return document.getElementById(id); }
   function t(key) { return (I18N[state.lang] && I18N[state.lang][key]) || I18N.is[key] || key; }
@@ -285,6 +496,7 @@
     updatePlayLabels();
     renderReader();
     renderDocs();
+    renderVoiceButtons();
     updateVoiceNote();
     if (!$("summaryCard").hidden) renderSummary();
     if (isMobile()) $("mobileTip").hidden = false;
@@ -366,54 +578,28 @@
   }
 
   function fillVoices() {
-    var select = $("voiceSelect");
-    var list = voices();
-    var saved = load(STORE.voice, "");
-    select.innerHTML = "";
-    if (!list.length) {
-      var opt = document.createElement("option");
-      opt.value = "";
-      opt.textContent = state.lang === "en" ? "Default voice" : "Sjálfgefin rödd";
-      select.appendChild(opt);
-      updateVoiceNote();
-      return;
-    }
-    var sorted = list.slice().sort(function (a, b) {
-      var ai = isIcelandicVoice(a) ? 0 : 1;
-      var bi = isIcelandicVoice(b) ? 0 : 1;
-      if (ai !== bi) return ai - bi;
-      return (a.name || "").localeCompare(b.name || "");
-    });
-    sorted.forEach(function (v) {
-      var opt = document.createElement("option");
-      opt.value = v.voiceURI || v.name;
-      opt.textContent = v.name + " (" + v.lang + ")";
-      select.appendChild(opt);
-    });
-    var preferred = saved && sorted.some(function (v) { return (v.voiceURI || v.name) === saved; }) ? saved : "";
-    if (!preferred) {
-      var ice = sorted.find(isIcelandicVoice);
-      preferred = ice ? (ice.voiceURI || ice.name) : (sorted[0].voiceURI || sorted[0].name);
-    }
-    select.value = preferred;
+    // Kept so the device voice list can load in the background for the silent fallback.
     updateVoiceNote();
   }
 
-  function selectedVoice() {
-    var id = $("voiceSelect").value;
-    return voices().find(function (v) { return (v.voiceURI || v.name) === id; }) || null;
+  function deviceVoice() {
+    var list = voices();
+    if (!list.length) return null;
+    var want = state.lang === "en" ? "en" : "is";
+    var match = list.find(function (v) {
+      var lang = (v.lang || "").toLowerCase().replace("_", "-");
+      return want === "is" ? isIcelandicVoice(v) : lang.indexOf("en") === 0;
+    });
+    return match || null;
   }
 
   function updateVoiceNote() {
     var note = $("voiceNote");
-    var list = voices();
-    if (!list.length) {
-      note.hidden = true;
-      return;
-    }
-    var has = list.some(isIcelandicVoice);
+    if (!note) return;
     note.hidden = false;
-    note.textContent = has ? t("voiceOk") : t("voiceMissing");
+    if (!ttsBase()) note.textContent = t("neuralWaiting");
+    else if (state.ttsDown) note.textContent = t("neuralDown");
+    else note.textContent = t("neuralReady");
   }
 
   function stopSpeech(resetPause) {
@@ -421,24 +607,33 @@
     state.speaking = false;
     if (resetPause !== false) state.paused = false;
     if (window.speechSynthesis) window.speechSynthesis.cancel();
+    stopAudio();
+    state.usingAudio = false;
     updatePlayLabels();
   }
 
   function speakFrom(index) {
-    if (!window.speechSynthesis) return;
     if (!state.sentences.length) return;
+    if (!neuralActive() && !window.speechSynthesis) return;
     state.index = Math.max(0, Math.min(index, state.sentences.length - 1));
     state.speaking = true;
     state.paused = false;
     var token = ++state.speakToken;
-    window.speechSynthesis.cancel();
+    if (window.speechSynthesis) window.speechSynthesis.cancel();
+    stopAudio();
     updatePlayLabels();
     highlight();
     rememberIndex();
-    speakCurrent(token);
+    if (neuralActive()) speakNeural(token);
+    else speakDevice(token);
   }
 
   function speakCurrent(token) {
+    if (neuralActive()) speakNeural(token);
+    else speakDevice(token);
+  }
+
+  function speakDevice(token) {
     if (token !== state.speakToken) return;
     if (state.index >= state.sentences.length) {
       state.speaking = false;
@@ -447,12 +642,12 @@
       return;
     }
     var utter = new SpeechSynthesisUtterance(state.sentences[state.index]);
-    var voice = selectedVoice();
+    var voice = deviceVoice();
     if (voice) {
       utter.voice = voice;
-      utter.lang = voice.lang || "is-IS";
+      utter.lang = voice.lang || (state.lang === "en" ? "en-US" : "is-IS");
     } else {
-      utter.lang = "is-IS";
+      utter.lang = state.lang === "en" ? "en-US" : "is-IS";
     }
     utter.rate = Number(state.speed) || 1;
     utter.onend = function () {
@@ -474,10 +669,44 @@
       state.speaking = false;
       updatePlayLabels();
     };
+    if (!window.speechSynthesis) {
+      state.speaking = false;
+      updatePlayLabels();
+      return;
+    }
     window.speechSynthesis.speak(utter);
   }
 
   function togglePlay() {
+    unlockAudio();
+    if (state.speaking && !state.paused && state.usingAudio) {
+      var a = getAudio();
+      // If the sentence audio is already playing, pause it in place; otherwise (still loading) stop and restart the sentence on resume.
+      if (!a.paused && a.currentTime > 0 && !a.ended) {
+        state.paused = true;
+        state.speaking = false;
+        state.audioPausedInPlace = true;
+        try { a.pause(); } catch (e) {}
+      } else {
+        state.audioPausedInPlace = false;
+        state.paused = true;
+        state.speaking = false;
+        state.speakToken++;
+        stopAudio();
+      }
+      rememberIndex();
+      updatePlayLabels();
+      return;
+    }
+    if (state.paused && state.usingAudio && state.audioPausedInPlace && neuralActive()) {
+      state.paused = false;
+      state.speaking = true;
+      state.audioPausedInPlace = false;
+      updatePlayLabels();
+      var pr = getAudio().play();
+      if (pr && pr.catch) pr.catch(function () { speakFrom(state.index); });
+      return;
+    }
     if (state.speaking && !state.paused) {
       state.paused = true;
       state.speaking = false;
@@ -855,6 +1084,10 @@
     state.lang = load(STORE.lang, "is") === "en" ? "en" : "is";
     state.scale = Number(load(STORE.scale, 1)) || 1;
     state.speed = Number(load(STORE.speed, 1)) || 1;
+    var savedIs = load(STORE.neuralIs, "is-IS-GudrunNeural");
+    var savedEn = load(STORE.neuralEn, "en-US-AvaNeural");
+    state.neural.is = NEURAL_VOICES.is.some(function (v) { return v.id === savedIs; }) ? savedIs : "is-IS-GudrunNeural";
+    state.neural.en = NEURAL_VOICES.en.some(function (v) { return v.id === savedEn; }) ? savedEn : "en-US-AvaNeural";
     state.docs = load(STORE.docs, []) || [];
     if (!Array.isArray(state.docs)) state.docs = [];
     state.currentId = load(STORE.current, null);
@@ -867,6 +1100,7 @@
     applySpeedButtons();
     if (isMobile()) $("mobileTip").hidden = false;
     applyLanguage();
+    renderVoiceButtons();
     fillVoices();
     if (window.speechSynthesis) {
       window.speechSynthesis.onvoiceschanged = fillVoices;
@@ -904,9 +1138,14 @@
         if (state.speaking) speakFrom(state.index);
       });
     });
-    $("voiceSelect").addEventListener("change", function () {
-      save(STORE.voice, $("voiceSelect").value);
-      if (state.speaking) speakFrom(state.index);
+    ["voiceBtnA", "voiceBtnB"].forEach(function (id) {
+      $(id).addEventListener("click", function () {
+        unlockAudio();
+        chooseNeural($(id).getAttribute("data-voice"));
+      });
+    });
+    ["readAloudTop", "playBtn"].forEach(function (id) {
+      $(id).addEventListener("pointerdown", unlockAudio);
     });
 
     $("usePaste").addEventListener("click", function () {

@@ -51,7 +51,7 @@ h2 { margin: 0 0 8px; font-size: 1.25rem; }
 .hint, .meta, .status { color: var(--muted); }
 .row, .controls, .speed { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 .controls { margin-top: 16px; }
-.btn, .chip, select {
+.btn, .chip, select, .voice-btn {
   font: inherit;
   border-radius: 999px;
   min-height: 52px;
@@ -174,3 +174,5 @@ button:focus-visible, select:focus-visible, textarea:focus-visible, .drop:focus-
   .doc-item { grid-template-columns: 1fr; }
   .doc-actions { flex-direction: row; flex-wrap: wrap; }
 }
+
+.voice-btn { min-width: 120px; min-height: 52px; font-size: 1.05rem; padding: 12px 22px; }
