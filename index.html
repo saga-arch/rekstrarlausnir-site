@@ -372,6 +372,11 @@
     .am-pick-trial .am-pick-go { color: var(--purple); }
     .am-pick-role { flex-direction: row; align-items: center; justify-content: space-between; gap: .6rem; padding: .85rem 1.05rem; }
     .am-pick-role .am-pick-go { margin-top: 0; padding-top: 0; white-space: nowrap; }
+    .am-pick-wide { display: grid; grid-template-columns: 1fr auto; column-gap: 1.2rem; align-items: center; border-left: 4px solid var(--teal); }
+    .am-pick-wide .am-pick-name { font-size: 1.15rem; }
+    .am-pick-wide .am-pick-go { grid-column: 2; grid-row: 1 / span 2; margin: 0; padding: .55rem 1.1rem; border-radius: 999px; background: var(--teal); color: #fff; white-space: nowrap; }
+    .am-pick-wide:hover .am-pick-go { background: var(--teal-dark); color: #fff; }
+    @media (max-width: 560px) { .am-pick-wide { grid-template-columns: 1fr; } .am-pick-wide .am-pick-go { grid-column: 1; grid-row: auto; justify-self: start; margin-top: .5rem; } }
     @media (max-width: 860px) { .am-pick-4 { grid-template-columns: repeat(2, 1fr); } }
     @media (max-width: 560px) { .am-pick { padding: 1.25rem 1.1rem 1.3rem; } .am-pick-2 { grid-template-columns: 1fr; } }
     @media (max-width: 560px) { .am-pick-role { flex-direction: column; align-items: flex-start; gap: .2rem; } .am-pick-role .am-pick-go { padding-top: .2rem; } }
@@ -655,6 +660,14 @@
               <span class="am-pick-go">Ráða <span aria-hidden="true">→</span></span>
             </a>
             </div>
+          </div>
+
+          <div class="am-pick-group">
+            <a class="am-pick-btn am-pick-wide" href="mailto:starfsmenni@rekstrarlausnir.is?subject=Fyrirspurn%20%E2%80%94%20Sta%C3%B0gengill%20%C3%BEinn">
+              <span class="am-pick-name">Staðgengill þinn — þar sem þú þarft</span>
+              <span class="am-pick-desc">Traustur staðgengill þegar þú þarft afleysingu: í pósthólfi, tímasetningum, eftirfylgni eða rekstri.</span>
+              <span class="am-pick-go">Ráða <span aria-hidden="true">→</span></span>
+            </a>
           </div>
         </div>
 
