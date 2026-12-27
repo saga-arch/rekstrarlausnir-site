@@ -92,7 +92,28 @@
       </div>
       <audio id="ttsAudio" preload="auto" playsinline hidden></audio>
       <p class="tip" id="voiceNote" hidden></p>
+      <button type="button" class="btn ghost fix-pron" id="fixPronBtn" data-i18n="fixPron">Laga framburð</button>
     </section>
+
+    <div class="pron-modal" id="pronModal" hidden>
+      <div class="pron-sheet" role="dialog" aria-modal="true" aria-labelledby="pronTitle">
+        <h2 id="pronTitle" data-i18n="pronTitle">Laga framburð</h2>
+        <p class="pron-sentence" id="pronSentence"></p>
+        <label class="pron-label" for="pronFrom" data-i18n="pronFrom">Orð eða setning</label>
+        <input type="text" id="pronFrom" autocomplete="off">
+        <label class="pron-label" for="pronTo" data-i18n="pronTo">Segðu það svona</label>
+        <input type="text" id="pronTo" autocomplete="off">
+        <label class="pron-label" for="pronReadout" data-i18n="pronReadout">Leiðréttur lestur þessarar setningar</label>
+        <textarea id="pronReadout" rows="3"></textarea>
+        <p class="pron-label" data-i18n="pronSaved">Vistaðar reglur</p>
+        <div id="pronRuleList" class="pron-rules"></div>
+        <div class="controls">
+          <button type="button" class="btn soft" id="pronPreviewBtn" data-i18n="pronPreview">Prófalesa</button>
+          <button type="button" class="btn primary" id="pronSaveBtn" data-i18n="pronSave">Vista og halda áfram</button>
+          <button type="button" class="btn ghost" id="pronCancelBtn" data-i18n="pronCancel">Hætta við</button>
+        </div>
+      </div>
+    </div>
 
     <section class="card" id="summaryCard" hidden>
       <h2 data-i18n="summaryTitle">Lykilatriði</h2>

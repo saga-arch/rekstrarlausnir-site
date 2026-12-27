@@ -174,6 +174,15 @@
           <input type="text" id="speakerName" placeholder="t.d. Saga" autocomplete="name">
         </div>
         <div class="field">
+          <label data-i18n="styleLabel">Stíll</label>
+          <div class="role-row" id="styleRow">
+            <button type="button" class="chip active" data-style="warm_calm" aria-pressed="true" data-i18n="styleWarm">Hlýr og rólegur</button>
+            <button type="button" class="chip" data-style="formal_serious" aria-pressed="false" data-i18n="styleFormal">Formlegur og alvarlegur</button>
+            <button type="button" class="chip" data-style="news_briefing" aria-pressed="false" data-i18n="styleNews">Frétta- og skýrslustíll</button>
+            <button type="button" class="chip" data-style="storytelling" aria-pressed="false" data-i18n="styleStory">Sögustíll</button>
+          </div>
+        </div>
+        <div class="field">
           <label data-i18n="roleLabel">Tegund raddar</label>
           <div class="role-row">
             <button type="button" class="chip active" id="roleOwn" aria-pressed="true" data-i18n="roleOwn">Okkar eigin rödd</button>
@@ -294,6 +303,11 @@
         recLangLabel: "Tungumál upptöku",
         speakerLabel: "Nafn raddgjafa",
         speakerPlaceholder: "t.d. Saga",
+        styleLabel: "Stíll",
+        styleWarm: "Hlýr og rólegur",
+        styleFormal: "Formlegur og alvarlegur",
+        styleNews: "Frétta- og skýrslustíll",
+        styleStory: "Sögustíll",
         roleLabel: "Tegund raddar",
         roleOwn: "Okkar eigin rödd",
         roleRoyalty: "Raddleyfi (höfundarlaun)",
@@ -332,6 +346,11 @@
         recLangLabel: "Recording language",
         speakerLabel: "Speaker name",
         speakerPlaceholder: "e.g. Saga",
+        styleLabel: "Delivery Style",
+        styleWarm: "Warm & Calm",
+        styleFormal: "Formal & Serious",
+        styleNews: "News & Briefing",
+        styleStory: "Storytelling",
         roleLabel: "Voice role",
         roleOwn: "Our own voice",
         roleRoyalty: "IP Royalty Voice",
@@ -367,6 +386,7 @@
       uiLang: "is",
       recLang: "is",
       role: "own_voice",
+      deliveryStyle: "warm_calm",
       index: 0,
       clips: { is: {}, en: {} },
       recording: false,
@@ -592,6 +612,7 @@
         language: state.recLang === "en" ? "en-US" : "is-IS",
         speaker_name: speaker,
         voice_role: state.role,
+        deliveryStyle: state.deliveryStyle,
         consent: {
           granted: $("consentCheck").checked,
           statement: t("consentText"),
@@ -726,6 +747,17 @@
       $("recLangEn").classList.add("active"); $("recLangEn").setAttribute("aria-pressed", "true");
       $("recLangIs").classList.remove("active"); $("recLangIs").setAttribute("aria-pressed", "false");
       renderPrompt();
+    });
+
+    document.querySelectorAll("#styleRow [data-style]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        state.deliveryStyle = btn.getAttribute("data-style") || "warm_calm";
+        document.querySelectorAll("#styleRow [data-style]").forEach(function (other) {
+          var on = other === btn;
+          other.classList.toggle("active", on);
+          other.setAttribute("aria-pressed", on ? "true" : "false");
+        });
+      });
     });
 
     $("roleOwn").addEventListener("click", function () {

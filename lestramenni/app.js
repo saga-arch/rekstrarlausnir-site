@@ -28,6 +28,17 @@
       welcomeTitle: "Góðan daginn",
       welcomeText: "Ýttu á stóra takkann til að heyra sýnishornið. Þú getur líka sett inn þitt eigið skjal.",
       readAloud: "Lesa upphátt",
+      fixPron: "Laga framburð",
+      pronTitle: "Laga framburð",
+      pronFrom: "Orð eða setning",
+      pronTo: "Segðu það svona",
+      pronReadout: "Leiðréttur lestur þessarar setningar",
+      pronSaved: "Vistaðar reglur",
+      pronDelete: "Eyða",
+      pronEmpty: "Engar vistaðar reglur enn.",
+      pronPreview: "Prófalesa",
+      pronSave: "Vista og halda áfram",
+      pronCancel: "Hætta við",
       loadingVoice: "Sæki rödd...",
       pause: "Pása",
       resume: "Halda áfram",
@@ -102,6 +113,17 @@
       welcomeTitle: "Good day",
       welcomeText: "Tap the big button to hear the sample. You can also add your own document.",
       readAloud: "Read aloud",
+      fixPron: "Fix pronunciation",
+      pronTitle: "Fix pronunciation",
+      pronFrom: "Word or phrase",
+      pronTo: "Say it like this",
+      pronReadout: "Corrected reading of this sentence",
+      pronSaved: "Saved rules",
+      pronDelete: "Delete",
+      pronEmpty: "No saved rules yet.",
+      pronPreview: "Preview",
+      pronSave: "Save & resume",
+      pronCancel: "Cancel",
       loadingVoice: "Loading voice...",
       pause: "Pause",
       resume: "Continue",
@@ -332,7 +354,7 @@
     if (index < 0 || index >= state.sentences.length) return Promise.resolve([]);
     var voice = currentNeuralVoice();
     var rate = Math.max(0.7, Math.min(1.4, Number(state.speed) || 1));
-    var chunks = splitForTts(state.sentences[index]);
+    var chunks = splitForTts(applyPronunciations(state.sentences[index]));
     return Promise.all(chunks.map(function (c) { return fetchChunk(c, voice, rate); }));
   }
 
@@ -547,7 +569,7 @@
       b.className = "sentence" + (i === state.index ? " current" : "");
       b.textContent = sentence;
       b.setAttribute("data-index", String(i));
-      b.addEventListener("click", function () { jumpTo(i, true); });
+      bindSentenceHold(b, i);
       box.appendChild(b);
     });
     updatePosition();
@@ -664,7 +686,7 @@
       updatePlayLabels();
       return;
     }
-    var utter = new SpeechSynthesisUtterance(state.sentences[state.index]);
+    var utter = new SpeechSynthesisUtterance(applyPronunciations(state.sentences[state.index]));
     var voice = deviceVoice();
     if (voice) {
       utter.voice = voice;
@@ -1103,6 +1125,202 @@
     });
   }
 
+
+  var PRON_KEY = "lestramenni_pronunciations";
+  var pronSentenceIndex = 0;
+  var pronPreviewAudio = null;
+
+  function loadPronRules() {
+    var raw = load(PRON_KEY, []);
+    if (!Array.isArray(raw)) return [];
+    return raw.filter(function (r) { return r && typeof r.from === "string" && typeof r.to === "string" && r.from.trim(); });
+  }
+
+  function savePronRules(rules) {
+    save(PRON_KEY, rules);
+  }
+
+  function applyPronunciations(text, extra) {
+    var rules = loadPronRules().concat(extra || []);
+    rules.sort(function (a, b) { return String(b.from).length - String(a.from).length; });
+    var out = String(text || "");
+    rules.forEach(function (rule) {
+      var from = String(rule.from || "");
+      if (!from) return;
+      out = out.split(from).join(String(rule.to || ""));
+    });
+    return out;
+  }
+
+  function upsertPronRule(from, to) {
+    from = String(from || "").trim();
+    to = String(to || "").trim();
+    if (!from || !to) return;
+    var rules = loadPronRules().filter(function (r) { return r.from !== from; });
+    rules.push({ from: from, to: to });
+    savePronRules(rules);
+  }
+
+  function clearTtsCache() {
+    Object.keys(ttsCache).forEach(function (key) {
+      var pr = ttsCache[key];
+      if (pr && pr.then) pr.then(function (url) { try { URL.revokeObjectURL(url); } catch (e) {} }).catch(function () {});
+    });
+    ttsCache = {};
+    ttsOrder = [];
+  }
+
+  function renderPronRules() {
+    var list = $("pronRuleList");
+    if (!list) return;
+    var rules = loadPronRules();
+    list.innerHTML = "";
+    if (!rules.length) {
+      var empty = document.createElement("p");
+      empty.className = "hint";
+      empty.textContent = t("pronEmpty");
+      list.appendChild(empty);
+      return;
+    }
+    rules.forEach(function (rule, i) {
+      var row = document.createElement("div");
+      row.className = "pron-rule";
+      var label = document.createElement("span");
+      label.textContent = rule.from + " → " + rule.to;
+      var del = document.createElement("button");
+      del.type = "button";
+      del.className = "btn ghost";
+      del.textContent = t("pronDelete");
+      del.addEventListener("click", function () {
+        var next = loadPronRules().filter(function (_, idx) { return idx !== i; });
+        savePronRules(next);
+        clearTtsCache();
+        renderPronRules();
+      });
+      row.appendChild(label);
+      row.appendChild(del);
+      list.appendChild(row);
+    });
+  }
+
+  function pauseForCorrection() {
+    state.speakToken++;
+    state.speaking = false;
+    state.paused = true;
+    state.loadingVoice = false;
+    if (window.speechSynthesis) window.speechSynthesis.cancel();
+    stopAudio();
+    updatePlayLabels();
+  }
+
+  function openPronunciation(index) {
+    if (!state.sentences.length) return;
+    pronSentenceIndex = Math.max(0, Math.min(index, state.sentences.length - 1));
+    state.index = pronSentenceIndex;
+    highlight();
+    rememberIndex();
+    pauseForCorrection();
+    var sentence = state.sentences[pronSentenceIndex] || "";
+    $("pronSentence").textContent = sentence;
+    $("pronFrom").value = "";
+    $("pronTo").value = "";
+    $("pronReadout").value = applyPronunciations(sentence);
+    renderPronRules();
+    $("pronModal").hidden = false;
+    document.body.classList.add("modal-open");
+    $("pronFrom").focus();
+  }
+
+  function closePronunciation() {
+    $("pronModal").hidden = true;
+    document.body.classList.remove("modal-open");
+    if (pronPreviewAudio) {
+      try { pronPreviewAudio.pause(); } catch (e) {}
+    }
+  }
+
+  function draftPronunciation() {
+    var sentence = state.sentences[pronSentenceIndex] || "";
+    var readout = ($("pronReadout").value || "").trim();
+    var from = ($("pronFrom").value || "").trim();
+    var to = ($("pronTo").value || "").trim();
+    var extra = [];
+    if (from && to) extra.push({ from: from, to: to });
+    if (readout && readout !== sentence) return applyPronunciations(readout, extra);
+    return applyPronunciations(sentence, extra);
+  }
+
+  function previewPronunciation() {
+    unlockAudio();
+    var text = draftPronunciation();
+    if (!text) return;
+    if (neuralActive()) {
+      var voice = currentNeuralVoice();
+      var rate = Math.max(0.7, Math.min(1.4, Number(state.speed) || 1));
+      fetchChunk(text, voice, rate).then(function (url) {
+        if (!pronPreviewAudio) pronPreviewAudio = new Audio();
+        pronPreviewAudio.src = url;
+        var pr = pronPreviewAudio.play();
+        if (pr && pr.catch) pr.catch(function () {});
+      }).catch(function () {});
+      return;
+    }
+    if (!window.speechSynthesis) return;
+    window.speechSynthesis.cancel();
+    var utter = new SpeechSynthesisUtterance(text);
+    var voice = deviceVoice();
+    if (voice) utter.voice = voice;
+    utter.lang = state.lang === "en" ? "en-US" : "is-IS";
+    utter.rate = Number(state.speed) || 1;
+    window.speechSynthesis.speak(utter);
+  }
+
+  function savePronunciationAndResume() {
+    var sentence = state.sentences[pronSentenceIndex] || "";
+    var readout = ($("pronReadout").value || "").trim();
+    var from = ($("pronFrom").value || "").trim();
+    var to = ($("pronTo").value || "").trim();
+    if (from && to) upsertPronRule(from, to);
+    if (readout && readout !== sentence && readout !== applyPronunciations(sentence)) {
+      upsertPronRule(sentence, readout);
+    }
+    clearTtsCache();
+    closePronunciation();
+    state.index = pronSentenceIndex;
+    speakFrom(state.index);
+  }
+
+  function bindSentenceHold(btn, i) {
+    var timer = null;
+    var held = false;
+    function clearHold() {
+      if (timer) clearTimeout(timer);
+      timer = null;
+    }
+    btn.addEventListener("pointerdown", function (e) {
+      if (e.pointerType === "mouse" && e.button !== 0) return;
+      held = false;
+      clearHold();
+      timer = setTimeout(function () {
+        held = true;
+        openPronunciation(i);
+      }, 450);
+    });
+    btn.addEventListener("pointerup", clearHold);
+    btn.addEventListener("pointercancel", clearHold);
+    btn.addEventListener("pointerleave", clearHold);
+    btn.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+    btn.addEventListener("click", function (e) {
+      if (held) {
+        e.preventDefault();
+        e.stopPropagation();
+        held = false;
+        return;
+      }
+      jumpTo(i, true);
+    });
+  }
+
   function init() {
     state.lang = load(STORE.lang, "is") === "en" ? "en" : "is";
     state.scale = Number(load(STORE.scale, 1)) || 1;
@@ -1146,6 +1364,13 @@
     $("readAloudTop").addEventListener("click", togglePlay);
     $("playBtn").addEventListener("click", togglePlay);
     $("stopBtn").addEventListener("click", function () { stopSpeech(); rememberIndex(); });
+    $("fixPronBtn").addEventListener("click", function () { openPronunciation(state.index); });
+    $("pronPreviewBtn").addEventListener("click", previewPronunciation);
+    $("pronSaveBtn").addEventListener("click", savePronunciationAndResume);
+    $("pronCancelBtn").addEventListener("click", closePronunciation);
+    $("pronModal").addEventListener("click", function (e) {
+      if (e.target === $("pronModal")) closePronunciation();
+    });
     $("restartBtn").addEventListener("click", function () { speakFrom(0); });
     $("prevBtn").addEventListener("click", function () { jumpTo(Math.max(0, state.index - 1), state.speaking || state.paused); });
     $("nextBtn").addEventListener("click", function () { jumpTo(Math.min(state.sentences.length - 1, state.index + 1), state.speaking || state.paused); });
