@@ -28,8 +28,8 @@
       welcomeTitle: "Góðan daginn",
       welcomeText: "Ýttu á stóra takkann til að heyra sýnishornið. Þú getur líka sett inn þitt eigið skjal.",
       readAloud: "Lesa upphátt",
-      fixPron: "Laga framburð",
-      pronTitle: "Laga framburð",
+      fixPron: "Bæta við framburð",
+      pronTitle: "Bæta við framburð",
       pronFrom: "Orð eða setning",
       pronTo: "Segðu það svona",
       pronReadout: "Leiðréttur lestur þessarar setningar",
@@ -39,6 +39,23 @@
       pronPreview: "Prófalesa",
       pronSave: "Vista og halda áfram",
       pronCancel: "Hætta við",
+      comfortTitle: "Þægindarammi",
+      comfortHelp: "Fyrir þægindin þín: hafðu hvern lestur á sjálfvirku áhersluflæði — með vali um inngrip ef á við.",
+      styleLabel: "Stíll",
+      styleFriendly: "Vingjarnlegra",
+      styleInformal: "Óformlegra",
+      styleFormal: "Formlegra",
+      autoPrefix: "Sjálfvalið",
+      softness: "Mýkt",
+      softnessDown: "Minnka mýkt",
+      softnessUp: "Auka mýkt",
+      emphasis: "Áhersla",
+      emphasisDown: "Minnka áherslu",
+      emphasisUp: "Auka áherslu",
+      energy: "Orka",
+      energyDown: "Orkuminna",
+      energyUp: "Auka orku",
+      exportTraining: "Sækja þjálfunargögn (JSON)",
       loadingVoice: "Sæki rödd...",
       pause: "Pása",
       resume: "Halda áfram",
@@ -113,8 +130,8 @@
       welcomeTitle: "Good day",
       welcomeText: "Tap the big button to hear the sample. You can also add your own document.",
       readAloud: "Read aloud",
-      fixPron: "Fix pronunciation",
-      pronTitle: "Fix pronunciation",
+      fixPron: "Add pronunciation",
+      pronTitle: "Add pronunciation",
       pronFrom: "Word or phrase",
       pronTo: "Say it like this",
       pronReadout: "Corrected reading of this sentence",
@@ -124,6 +141,23 @@
       pronPreview: "Preview",
       pronSave: "Save & resume",
       pronCancel: "Cancel",
+      comfortTitle: "Comfort Frame",
+      comfortHelp: "For your comfort: keep every read on automatic emphasis flow — with the option to step in whenever needed.",
+      styleLabel: "Style",
+      styleFriendly: "Friendly",
+      styleInformal: "Informal",
+      styleFormal: "Formal",
+      autoPrefix: "Auto",
+      softness: "Softness",
+      softnessDown: "Less softness",
+      softnessUp: "More softness",
+      emphasis: "Emphasis",
+      emphasisDown: "Less emphasis",
+      emphasisUp: "More emphasis",
+      energy: "Energy",
+      energyDown: "Less energy",
+      energyUp: "More energy",
+      exportTraining: "Export training data (JSON)",
       loadingVoice: "Loading voice...",
       pause: "Pause",
       resume: "Continue",
@@ -318,14 +352,22 @@
   }
 
   function fetchChunk(text, voice, rate) {
-    var key = voice + "|" + rate + "|" + text;
+    var key = voice + "|" + rate + "|" + toneKey() + "|" + text;
     if (ttsCache[key]) return ttsCache[key];
     var ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
     var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 45000);
     var pr = fetch(ttsBase() + "/api/tts", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ text: text, voice: voice, rate: rate }),
+      body: JSON.stringify({
+        text: text,
+        voice: voice,
+        rate: rate,
+        style: currentTone().style,
+        softness: currentTone().softness,
+        emphasis: currentTone().emphasis,
+        energy: currentTone().energy
+      }),
       signal: ctrl ? ctrl.signal : undefined
     }).then(function (res) {
       if (!res.ok) throw new Error("tts " + res.status);
@@ -537,6 +579,7 @@
     updatePlayLabels();
     renderReader();
     renderDocs();
+    renderTonePanel();
     renderVoiceButtons();
     updateVoiceNote();
     if (!$("summaryCard").hidden) renderSummary();
@@ -788,6 +831,7 @@
     renderReader();
     renderDocs();
     $("readerCard").scrollIntoView({ behavior: "smooth", block: "start" });
+    renderTonePanel();
     if (opts.speak) speakFrom(0);
   }
 
@@ -801,6 +845,7 @@
     renderReader();
     renderDocs();
     $("readerCard").scrollIntoView({ behavior: "smooth", block: "start" });
+    renderTonePanel();
     if (speak) speakFrom(state.index);
   }
 
@@ -1284,6 +1329,7 @@
     if (readout && readout !== sentence && readout !== applyPronunciations(sentence)) {
       upsertPronRule(sentence, readout);
     }
+    logToneFeedback("pronunciation");
     clearTtsCache();
     closePronunciation();
     state.index = pronSentenceIndex;
@@ -1319,6 +1365,154 @@
       }
       jumpTo(i, true);
     });
+  }
+
+
+  var TONE_LOG_KEY = "lestramenni_tone_feedback";
+  var STYLE_IDS = ["friendly", "informal", "formal"];
+
+  function detectTone(text) {
+    var s = String(text || "").toLowerCase();
+    var formal = 0;
+    var friendly = 0;
+    var formalTerms = ["samningur", "samningi", "samnings", "reikningur", "reikningi", "reglugerð", "tilboð", "contract", "invoice", "legal", "útboð", "skilmálar", "banki", "bank", "rsk"];
+    var friendlyTerms = ["kæra", "kæri", "góðan daginn", "bestu kveðjur", "takk", "dear", "thanks", "hope you", "kveðja", "elsku"];
+    formalTerms.forEach(function (term) { if (s.indexOf(term) !== -1) formal += 2; });
+    friendlyTerms.forEach(function (term) { if (s.indexOf(term) !== -1) friendly += 2; });
+    if (/(^|[^a-záðéíóúýþæö])(kr\.|kt\.|lög)([^a-záðéíóúýþæö]|$)/i.test(s)) formal += 2;
+    if (/(^|[^a-záðéíóúýþæö])hæ([^a-záðéíóúýþæö]|$)/i.test(s)) friendly += 1;
+    var lines = String(text || "").split(/\n/).filter(function (line) { return line.trim(); });
+    var listLines = lines.filter(function (line) { return /^\s*([-*•]|\d+[.)])\s+/.test(line); }).length;
+    if (formal > friendly && formal > 0) return "formal";
+    if (friendly > 0) return "friendly";
+    if (listLines >= 2 || String(text || "").trim().length < 220) return "informal";
+    return "informal";
+  }
+
+  function clampStep(n) {
+    n = Math.round(Number(n) || 0);
+    return Math.max(-2, Math.min(2, n));
+  }
+
+  function ensureTone(doc) {
+    if (!doc) return;
+    if (!doc.autoStyle || STYLE_IDS.indexOf(doc.autoStyle) === -1) doc.autoStyle = detectTone(doc.text);
+    if (!doc.style || STYLE_IDS.indexOf(doc.style) === -1) doc.style = doc.autoStyle;
+    doc.softness = clampStep(doc.softness);
+    doc.emphasis = clampStep(doc.emphasis);
+    doc.energy = clampStep(doc.energy);
+  }
+
+  function currentTone() {
+    var doc = currentDoc();
+    ensureTone(doc);
+    return {
+      style: doc && doc.style ? doc.style : "friendly",
+      softness: doc ? clampStep(doc.softness) : 0,
+      emphasis: doc ? clampStep(doc.emphasis) : 0,
+      energy: doc ? clampStep(doc.energy) : 0,
+      autoStyle: doc && doc.autoStyle ? doc.autoStyle : "friendly"
+    };
+  }
+
+  function toneKey() {
+    var tone = currentTone();
+    return tone.style + "|" + tone.softness + "|" + tone.emphasis + "|" + tone.energy;
+  }
+
+  function styleLabel(id) {
+    if (id === "formal") return t("styleFormal");
+    if (id === "informal") return t("styleInformal");
+    return t("styleFriendly");
+  }
+
+  function renderTonePanel() {
+    var doc = currentDoc();
+    ensureTone(doc);
+    var tone = currentTone();
+    var badge = $("toneBadge");
+    if (badge) badge.textContent = t("autoPrefix") + ": " + styleLabel(tone.autoStyle);
+    document.querySelectorAll("[data-style-choice]").forEach(function (btn) {
+      var on = btn.getAttribute("data-style-choice") === tone.style;
+      btn.classList.toggle("active", on);
+      btn.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    if ($("softnessValue")) $("softnessValue").textContent = String(tone.softness);
+    if ($("emphasisValue")) $("emphasisValue").textContent = String(tone.emphasis);
+    if ($("energyValue")) $("energyValue").textContent = String(tone.energy);
+  }
+
+  function logToneFeedback(kind) {
+    var doc = currentDoc();
+    ensureTone(doc);
+    var tone = currentTone();
+    var voice = "";
+    try { voice = currentNeuralVoice(); } catch (e) { voice = ""; }
+    var text = doc && doc.text ? String(doc.text) : "";
+    var rows = load(TONE_LOG_KEY, []);
+    if (!Array.isArray(rows)) rows = [];
+    rows.push({
+      timestamp: new Date().toISOString(),
+      kind: kind || "adjust",
+      lang: state.lang === "en" ? "en" : "is",
+      voice: voice,
+      autoStyle: tone.autoStyle,
+      chosenStyle: tone.style,
+      softness: tone.softness,
+      emphasis: tone.emphasis,
+      energy: tone.energy,
+      textLength: text.length,
+      sampleExcerpt: text.slice(0, 160)
+    });
+    if (rows.length > 400) rows = rows.slice(rows.length - 400);
+    save(TONE_LOG_KEY, rows);
+  }
+
+  function restartIfReading() {
+    if (state.speaking || state.paused) speakFrom(state.index);
+  }
+
+  function chooseStyle(style) {
+    var doc = currentDoc();
+    if (!doc || STYLE_IDS.indexOf(style) === -1) return;
+    ensureTone(doc);
+    if (doc.style === style) return;
+    doc.style = style;
+    doc.updated = Date.now();
+    persistDocs();
+    renderTonePanel();
+    logToneFeedback("style");
+    restartIfReading();
+  }
+
+  function nudgeTone(field, delta) {
+    var doc = currentDoc();
+    if (!doc) return;
+    ensureTone(doc);
+    var next = clampStep((doc[field] || 0) + delta);
+    if (next === doc[field]) return;
+    doc[field] = next;
+    doc.updated = Date.now();
+    persistDocs();
+    renderTonePanel();
+    logToneFeedback(field);
+    restartIfReading();
+  }
+
+  function exportTrainingData() {
+    var rows = load(TONE_LOG_KEY, []);
+    if (!Array.isArray(rows)) rows = [];
+    var blob = new Blob([JSON.stringify(rows, null, 2)], { type: "application/json" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = "lestramenni_tone_feedback.json";
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () {
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }, 800);
   }
 
   function init() {
@@ -1365,6 +1559,17 @@
     $("playBtn").addEventListener("click", togglePlay);
     $("stopBtn").addEventListener("click", function () { stopSpeech(); rememberIndex(); });
     $("fixPronBtn").addEventListener("click", function () { openPronunciation(state.index); });
+    document.querySelectorAll("[data-style-choice]").forEach(function (btn) {
+      btn.addEventListener("click", function () { chooseStyle(btn.getAttribute("data-style-choice")); });
+    });
+    $("softnessDown").addEventListener("click", function () { nudgeTone("softness", -1); });
+    $("softnessUp").addEventListener("click", function () { nudgeTone("softness", 1); });
+    $("emphasisDown").addEventListener("click", function () { nudgeTone("emphasis", -1); });
+    $("emphasisUp").addEventListener("click", function () { nudgeTone("emphasis", 1); });
+    $("energyDown").addEventListener("click", function () { nudgeTone("energy", -1); });
+    $("energyUp").addEventListener("click", function () { nudgeTone("energy", 1); });
+    $("exportTrainingBtn").addEventListener("click", exportTrainingData);
+    renderTonePanel();
     $("pronPreviewBtn").addEventListener("click", previewPronunciation);
     $("pronSaveBtn").addEventListener("click", savePronunciationAndResume);
     $("pronCancelBtn").addEventListener("click", closePronunciation);

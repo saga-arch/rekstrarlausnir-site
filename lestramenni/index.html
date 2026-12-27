@@ -92,12 +92,44 @@
       </div>
       <audio id="ttsAudio" preload="auto" playsinline hidden></audio>
       <p class="tip" id="voiceNote" hidden></p>
-      <button type="button" class="btn ghost fix-pron" id="fixPronBtn" data-i18n="fixPron">Laga framburð</button>
+      <button type="button" class="btn ghost fix-pron" id="fixPronBtn" data-i18n="fixPron">Bæta við framburð</button>
+      <details class="comfort-frame" id="comfortFrame">
+        <summary>
+          <span data-i18n="comfortTitle">Þægindarammi</span>
+          <span class="tone-badge" id="toneBadge">Sjálfvalið: Vingjarnlegra</span>
+        </summary>
+        <p class="hint" data-i18n="comfortHelp">Fyrir þægindin þín: hafðu hvern lestur á sjálfvirku áhersluflæði — með vali um inngrip ef á við.</p>
+        <div class="tone-row" role="group" aria-labelledby="styleLabel">
+          <span class="label" id="styleLabel" data-i18n="styleLabel">Stíll</span>
+          <button type="button" class="chip" data-style-choice="friendly" data-i18n="styleFriendly">Vingjarnlegra</button>
+          <button type="button" class="chip" data-style-choice="informal" data-i18n="styleInformal">Óformlegra</button>
+          <button type="button" class="chip" data-style-choice="formal" data-i18n="styleFormal">Formlegra</button>
+        </div>
+        <div class="tone-step">
+          <span class="label" data-i18n="softness">Mýkt</span>
+          <button type="button" class="chip" id="softnessDown" aria-label="Minnka mýkt">−</button>
+          <span class="tone-value" id="softnessValue">0</span>
+          <button type="button" class="chip" id="softnessUp" aria-label="Auka mýkt">+</button>
+        </div>
+        <div class="tone-step">
+          <span class="label" data-i18n="emphasis">Áhersla</span>
+          <button type="button" class="chip" id="emphasisDown" aria-label="Minnka áherslu">−</button>
+          <span class="tone-value" id="emphasisValue">0</span>
+          <button type="button" class="chip" id="emphasisUp" aria-label="Auka áherslu">+</button>
+        </div>
+        <div class="tone-step">
+          <span class="label" data-i18n="energy">Orka</span>
+          <button type="button" class="chip" id="energyDown" aria-label="Orkuminna">−</button>
+          <span class="tone-value" id="energyValue">0</span>
+          <button type="button" class="chip" id="energyUp" aria-label="Auka orku">+</button>
+        </div>
+        <button type="button" class="btn ghost" id="exportTrainingBtn" data-i18n="exportTraining">Sækja þjálfunargögn (JSON)</button>
+      </details>
     </section>
 
     <div class="pron-modal" id="pronModal" hidden>
       <div class="pron-sheet" role="dialog" aria-modal="true" aria-labelledby="pronTitle">
-        <h2 id="pronTitle" data-i18n="pronTitle">Laga framburð</h2>
+        <h2 id="pronTitle" data-i18n="pronTitle">Bæta við framburð</h2>
         <p class="pron-sentence" id="pronSentence"></p>
         <label class="pron-label" for="pronFrom" data-i18n="pronFrom">Orð eða setning</label>
         <input type="text" id="pronFrom" autocomplete="off">

@@ -241,3 +241,40 @@ body.modal-open { overflow: hidden; }
   .pron-modal { align-items: center; }
   .pron-sheet { border-radius: 22px; }
 }
+
+.comfort-frame {
+  margin-top: 12px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 8px 12px 12px;
+  background: #fbf8f2;
+}
+.comfort-frame summary {
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  align-items: center;
+  font-weight: 700;
+  min-height: 44px;
+}
+.tone-badge {
+  font-weight: 600;
+  font-size: 0.88rem;
+  color: var(--teal-dark);
+  background: #e6f1f3;
+  border-radius: 999px;
+  padding: 4px 10px;
+}
+.tone-row, .tone-step {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-top: 10px;
+}
+.tone-value {
+  min-width: 28px;
+  text-align: center;
+  font-weight: 700;
+}
