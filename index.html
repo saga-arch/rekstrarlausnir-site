@@ -225,7 +225,76 @@
       .steps { grid-template-columns: 1fr; }
     }
   </style>
-<style>.portfolio .folio{grid-template-columns:repeat(4,1fr)}@media(max-width:900px){.portfolio .folio{grid-template-columns:repeat(2,1fr)}}@media(max-width:560px){.portfolio .folio{grid-template-columns:1fr}}</style><style>.brands-card .kicker{margin-bottom:.4rem}.brands-card .brand{padding:.7rem 0 .8rem;border-top:1px solid rgba(255,255,255,.14)}.brands-card .brand h3{margin:0 0 .3rem}.brands-card .brand a{color:#fff;text-decoration:underline;text-decoration-color:#9fd0c8;text-underline-offset:4px}.brands-card .brand a:hover,.brands-card .brand a:focus-visible{color:#9fd0c8}</style></head>
+<style>.portfolio .folio{grid-template-columns:repeat(4,1fr)}@media(max-width:900px){.portfolio .folio{grid-template-columns:repeat(2,1fr)}}@media(max-width:560px){.portfolio .folio{grid-template-columns:1fr}}</style><style>.brands-card .kicker{margin-bottom:.4rem}.brands-card .brand{padding:.7rem 0 .8rem;border-top:1px solid rgba(255,255,255,.14)}.brands-card .brand h3{margin:0 0 .3rem}.brands-card .brand a{color:#fff;text-decoration:underline;text-decoration-color:#9fd0c8;text-underline-offset:4px}.brands-card .brand a:hover,.brands-card .brand a:focus-visible{color:#9fd0c8}</style><style>
+    .alltmenni { background: var(--white); }
+    .alltmenni .lede + .lede { margin-top: .8rem; }
+    .am-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.15rem; margin-top: 2.25rem; }
+    .am-steps div { background: var(--paper); border: 1px solid var(--line); border-radius: 14px; padding: 1.15rem 1.25rem; }
+    .am-steps strong { display: block; font-family: var(--display); color: var(--teal-dark); margin-bottom: .25rem; }
+    .am-steps p { color: var(--muted); }
+    .am-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.15rem; margin-top: 2.25rem; align-items: start; }
+    .am-card { background: var(--paper); border: 1px solid var(--line); border-radius: 16px; padding: 1.5rem 1.55rem 1.6rem; }
+    .am-card p { color: var(--muted); }
+    .am-card p + p { margin-top: .7rem; }
+    .am-from { font-family: var(--display); font-weight: 600; color: var(--purple); margin: .2rem 0 .6rem; }
+    .am-prices { list-style: none; margin: 1rem 0 .2rem; }
+    .am-prices li { display: flex; justify-content: space-between; gap: 1rem; padding: .6rem 0; border-top: 1px solid var(--line); }
+    .am-prices li span:last-child { font-family: var(--display); font-weight: 600; color: var(--teal-dark); white-space: nowrap; }
+    .am-sub { font-family: var(--display); font-weight: 600; font-size: 1.02rem; margin: 1.3rem 0 .4rem; }
+    .am-addons { list-style: none; }
+    .am-addons li { padding: .55rem 0; border-top: 1px solid var(--line); color: var(--muted); }
+    .am-addons strong { color: var(--ink); }
+    .am-roles { display: flex; flex-wrap: wrap; gap: .45rem; list-style: none; margin: .9rem 0 1.1rem; }
+    .am-roles li { background: var(--white); border: 1px solid var(--line); border-radius: 999px; padding: .25rem .8rem; font-weight: 600; font-size: .95rem; color: var(--teal-dark); }
+    .am-tiers { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; margin-top: .4rem; }
+    .am-tier { background: var(--white); border: 1px solid var(--line); border-radius: 14px; padding: 1rem 1.05rem; }
+    .am-tier .amount { font-family: var(--display); font-weight: 600; font-size: 1.5rem; color: var(--teal-dark); letter-spacing: -.01em; line-height: 1.2; margin: .15rem 0 .3rem; }
+    .am-tier .amount small { font-size: .85rem; font-weight: 500; color: var(--muted); }
+    .am-tier p { font-size: .98rem; }
+    .am-compare { margin-top: 1rem; padding-top: .8rem; border-top: 1px solid var(--line); font-size: .98rem; }
+    .am-infra { margin-top: 1.15rem; background: var(--teal-deep); color: #eef4f3; border-radius: 16px; padding: 1.5rem 1.55rem; display: grid; grid-template-columns: 1.4fr .6fr; gap: 1.5rem; align-items: center; }
+    .am-infra .kicker { color: #9fd0c8; }
+    .am-infra h3 { color: #fff; }
+    .am-infra p { color: #c9d8d6; }
+    .am-infra .btn-primary { background: #fff; color: var(--teal-deep); justify-self: end; }
+    .am-infra .btn-primary:hover { background: #9fd0c8; color: var(--teal-deep); }
+    @media (max-width: 860px) {
+      .am-steps, .am-grid, .am-infra { grid-template-columns: 1fr; }
+      .am-infra .btn-primary { justify-self: start; }
+    }
+    @media (max-width: 560px) { .am-tiers { grid-template-columns: 1fr; } }
+  </style><style>
+    nav .has-sub { position: relative; }
+    nav .sub {
+      position: absolute; top: 100%; left: 50%; transform: translateX(-50%);
+      min-width: 10rem; padding: .4rem; margin-top: .35rem;
+      background: var(--white); border: 1px solid var(--line); border-radius: 12px;
+      box-shadow: 0 10px 24px rgba(14, 47, 54, .10);
+      display: none; flex-direction: column; gap: 0;
+    }
+    nav .sub::before { content: ""; position: absolute; left: 0; right: 0; top: -.45rem; height: .45rem; }
+    nav .has-sub:hover .sub, nav .has-sub:focus-within .sub { display: flex; }
+    nav .sub a { display: block; padding: .4rem .7rem; border-radius: 8px; white-space: nowrap; }
+    nav .sub a:hover, nav .sub a:focus-visible { background: var(--paper); }
+    .am-tagline { font-family: var(--display); font-weight: 500; font-size: 1.2rem; color: var(--teal-dark); margin: -.4rem 0 1rem; }
+    .cards article h3 a { color: inherit; text-decoration: none; }
+    .cards article h3 a:hover { color: var(--teal); }
+    @media (max-width: 560px) {
+      nav .has-sub { display: flex; align-items: center; gap: .35rem; }
+      nav .sub {
+        position: static; transform: none; display: flex; flex-direction: row;
+        min-width: 0; padding: 0; margin: 0; background: none; border: 0; box-shadow: none;
+      }
+      nav .sub::before { display: none; }
+      nav .sub a { padding: .25rem .3rem; color: var(--teal-dark); }
+      nav .sub a::before { content: "› "; color: var(--muted); }
+      nav ul .sub li:last-child { display: list-item; }
+    }
+  </style><style>
+    .am-assist { margin-top: 1.15rem; display: grid; grid-template-columns: .8fr 1.2fr; gap: 1.5rem; align-items: start; }
+    .am-assist h3 { margin-bottom: .3rem; }
+    @media (max-width: 860px) { .am-assist { grid-template-columns: 1fr; gap: .4rem; } }
+  </style></head>
 <body>
   <a class="skip" href="#efni">Fara beint í efni</a>
   <header>
@@ -236,7 +305,12 @@
       <a class="btn nav-cta nav-cta-mobile" href="#samband">Hafa samband</a>
       <nav aria-label="Aðalvalmynd">
         <ul>
-          <li><a href="#thjonusta">Þjónusta</a></li>
+          <li class="has-sub">
+            <a href="#thjonusta" aria-haspopup="true">Þjónusta</a>
+            <ul class="sub">
+              <li><a href="#starfsmenni">Starfsmenni</a></li>
+            </ul>
+          </li>
           <li><a href="#verkefni">Verkefni</a></li>
           <li><a href="#ferlid">Ferlið</a></li>
           <li><a class="nav-cta" href="#samband">Hafa samband</a></li>
@@ -365,6 +439,104 @@
             <h3>InfraView SI</h3>
             <p>SI-lausn til yfirsýnar yfir rekstur og innviði. Við vinnum með stofnunum og fyrirtækjum að því að sjá heildarmyndina og taka betri ákvarðanir.</p>
           </article>
+          <article class="wide">
+            <p class="num">07</p>
+            <h3><a href="#starfsmenni">Starfsmenni</a></h3>
+            <p>Alltmenni – snjallmenni á launaskrá. Bókmenni, Tilboðsmenni, Skýrslumenni, Stýrimenni og Aðstoðarmenni fyrir þægindi, sem sinna bókhaldi, tilboðum, skýrslum, stjórnendahlutverkum og þjónustustýringum, á föstu mánaðargjaldi. <a href="#starfsmenni">Sjá Starfsmenni og verð</a></p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="alltmenni" id="starfsmenni">
+      <div class="wrap">
+        <p class="kicker">Þjónusta · Starfsmenni</p>
+        <h2>Starfsmenni</h2>
+        <p class="am-tagline">Alltmenni – snjallmenni á launaskrá</p>
+        <p class="lede">Fyrirtæki og stofnanir geta ráðið snjallmenni á launaskrá í þau hlutverk sem þau vantar, á föstu mánaðargjaldi sem er mun lægra en fullt starf. Hvert menni sinnir sínu hlutverki og mennin vinna saman eins og alvöru teymi.</p>
+        <p class="lede">Við bjóðum <strong>full- eða hlutastarfsmenni ásamt aðstoðarmenni</strong>. Þannig geta fyrirtæki byrjað smátt, með hlutastarfsmenni eða Aðstoðarmenni fyrir þægindi, og stækkað svo saumlaust eftir því sem þörfin vex.</p>
+
+        <div class="am-steps">
+          <div>
+            <strong>Nýliðaþjálfun</strong>
+            <p>Hvert snjallmenni fer í gegnum nýliðaþjálfun, eins og nýr starfsmaður, og lærir ferla, verklag og tón vinnustaðarins.</p>
+          </div>
+          <div>
+            <strong>Teymisvinna undir Íslenska kjarnanum</strong>
+            <p>Mennin vinna saumlaust saman undir Íslenska kjarnanum, sem heldur utan um íslenskt mál, skatta, VSK og íslenskar reglur.</p>
+          </div>
+          <div>
+            <strong>Hrein yfirsýn</strong>
+            <p>Hvert menni skilar hreinni yfirsýn til næsta manns í fyrirtækinu, sem fer yfir og samþykkir þegar þess þarf. Einnig er hægt að velja okkar eigin yfirsýnarmanneskju.</p>
+          </div>
+        </div>
+
+        <div class="am-grid">
+          <article class="am-card">
+            <p class="num">Easyrra</p>
+            <h3>Bókmenni – bókhaldsþjónusta</h3>
+            <p class="am-from">Lágmarksgjald 19.990 kr./mán. á hvert menni</p>
+            <p>Bókmenni sér um öll mál sem tengjast bókhaldinu, skil og laun, ásamt reikningsgerð með raddstýringu. Ákveðinn fjöldi reikninga er innifalinn á mánuði, og ef álag eykst verulega bætist við gagnsætt aukagjald.</p>
+            <ul class="am-prices">
+              <li><span>1–5 starfsmenn</span><span>19.990 kr./mán.</span></li>
+              <li><span>5–9 starfsmenn</span><span>29.900 kr./mán.</span></li>
+              <li><span>10–20 starfsmenn</span><span>39.900 kr./mán.</span></li>
+              <li><span>20–50 starfsmenn</span><span>59.900 kr./mán.</span></li>
+            </ul>
+            <p class="am-sub">Auka-menni og aukaþjónustur í Easyrra</p>
+            <ul class="am-addons">
+              <li><strong>Tilboðsmenni</strong> – gerir tilboð í verk með raddstýringu.</li>
+              <li><strong>Skýrslumenni</strong> – gerir skýra verkáætlun og skýr verkskil.</li>
+              <li><strong>Ársreikningagerð</strong> – verðlögð eftir stærð fyrirtækis.</li>
+            </ul>
+            <p style="margin-top:.9rem">Flæðið er saumlaust: samþykkt tilboð úr Tilboðsmenni verður að verkáætlun og verkskilum hjá Skýrslumenni, og þaðan fer það beint í reikning og bókhald hjá Bókmenni, án þess að nokkuð sé slegið tvisvar inn.</p>
+          </article>
+
+          <article class="am-card">
+            <p class="num">Stýrimenni</p>
+            <h3>Leigð stjórnendateymi fyrir fyrirtæki og stofnanir</h3>
+            <p>Veldu þau stjórnendahlutverk sem reksturinn þarf:</p>
+            <ul class="am-roles">
+              <li>Veitingastjóri</li>
+              <li>Verslunarstjóri</li>
+              <li>Mannauðsstjóri</li>
+              <li>Rekstrarstjóri</li>
+              <li>Gæðastjóri</li>
+              <li>Viðskiptastjóri</li>
+              <li>Þjónustustjóri</li>
+            </ul>
+            <div class="am-tiers">
+              <div class="am-tier">
+                <p>Innri yfirsýn</p>
+                <p class="amount">79.990 kr.<small>/mán.</small></p>
+                <p>Næsti maður í fyrirtækinu fer yfir og samþykkir.</p>
+              </div>
+              <div class="am-tier">
+                <p>Alhliða þjónusta</p>
+                <p class="amount">159.900 kr.<small>/mán.</small></p>
+                <p>Með okkar yfirsýnarmanneskju eftir þörfum, sem sér um yfirferð og samþykki.</p>
+              </div>
+            </div>
+            <p class="am-compare">Verðin eru á hvert stýrimenni. Til samanburðar kostar fullt starf á launaskrá að jafnaði 700.000–900.000 kr. á mánuði, að launatengdum gjöldum meðtöldum. Það er um 89–91% lægra verð með innri yfirsýn og um 77–82% lægra með alhliða þjónustu.</p>
+          </article>
+        </div>
+
+        <article class="am-card am-assist">
+          <div>
+            <p class="num">Þægindi og þjónustustýringar</p>
+            <h3>Aðstoðarmenni fyrir þægindi</h3>
+            <p class="am-from">Frá 19.990 kr./mán.</p>
+          </div>
+          <p>Persónulegur aðstoðarmaður fyrir einstaklinga og fyrirtæki sem sér um þægindi og þjónustustýringar: heldur utan um bókanir, tímasetningar, erindi og samskipti við þjónustuaðila, og minnir á það sem þarf að gera. Aðstoðarmenni vinnur með hinum mennunum undir Íslenska kjarnanum og skilar yfirsýn þegar ákvörðunar er þörf.</p>
+        </article>
+
+        <div class="am-infra">
+          <div>
+            <p class="kicker">InfraView SI</p>
+            <h3>Fyrir sveitarfélög og opinberar stofnanir</h3>
+            <p>Alltmenni-hlutverk fyrir opinbera aðila, svo sem Gæðastjóri, Rekstrarstjóri, Þjónustustjóri og Gagnamenni, eru einnig í boði beint inni í InfraView SI. Hægt er að byrja á 30 daga tilraunaverkefni.</p>
+          </div>
+          <a class="btn btn-primary" href="mailto:saga@rekstrarlausnir.is?subject=Alltmenni">Hafa samband</a>
         </div>
       </div>
     </section>
