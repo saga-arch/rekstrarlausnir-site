@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="is">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Lestramenni</title>
+  <meta name="description" content="Lestramenni les bréf, skjöl og tölvupóst upphátt á íslensku og dregur saman lykilatriði.">
+  <meta name="theme-color" content="#2f6f7e">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Lestramenni">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <img src="icon.svg" alt="" class="brand-icon" width="48" height="48">
+      <div>
+        <h1>Lestramenni</h1>
+        <p class="tagline" data-i18n="tagline">Láttu tölvuna lesa bréf, tölvupóst og skjöl upphátt.</p>
+      </div>
+    </div>
+    <div class="tools" role="group" aria-label="Stillingar">
+      <button type="button" class="chip" id="langIs" aria-pressed="true">ÍS</button>
+      <button type="button" class="chip" id="langEn" aria-pressed="false">EN</button>
+      <button type="button" class="chip" id="fontDown" aria-label="Minnka letur">A−</button>
+      <button type="button" class="chip" id="fontUp" aria-label="Stækka letur">A+</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="card welcome">
+      <p class="eyebrow" data-i18n="welcomeEyebrow">Sýnishorn</p>
+      <h2 data-i18n="welcomeTitle">Góðan daginn</h2>
+      <p data-i18n="welcomeText">Ýttu á stóra takkann til að heyra sýnishornið. Þú getur líka sett inn þitt eigið skjal.</p>
+      <div class="row">
+        <button type="button" class="btn primary big" id="readAloudTop" data-i18n="readAloud">Lesa upphátt</button>
+        <button type="button" class="btn soft big" id="summarizeTop" data-i18n="summarize">Draga saman lykilatriði</button>
+        <button type="button" class="btn soft big" id="screenBtn" data-i18n="readScreen">Lesa skjá</button>
+      </div>
+      <p class="tip" id="mobileTip" hidden data-i18n="mobileTip">Á síma: Taktu skjáskot (á iPhone ýtirðu samtímis á hliðarhnappinn og hnappinn til að hækka hljóðstyrk), ýttu svo á Lesa skjá og veldu skjáskotið. Lestramenni les það upphátt.</p>
+      <div class="screen-panel" id="screenPanel" hidden>
+        <p id="screenStatus" class="status"></p>
+        <video id="screenVideo" playsinline muted hidden></video>
+        <div class="row">
+          <button type="button" class="btn primary" id="readScreenNow" data-i18n="readScreenNow">Lesa það sem er á skjánum</button>
+          <button type="button" class="btn ghost" id="stopShare" data-i18n="stopShare">Hætta skjádeilingu</button>
+        </div>
+      </div>
+      <div class="progress-wrap" id="progressWrap" hidden>
+        <p id="progressText" class="status"></p>
+        <div class="progress" aria-hidden="true"><div id="progressBar"></div></div>
+      </div>
+    </section>
+
+    <section class="card" id="readerCard">
+      <div class="reader-head">
+        <h2 id="docTitle">Sýnishorn: Bréf frá húsfélaginu</h2>
+        <p class="meta" id="positionMeta"></p>
+      </div>
+      <p class="hint" data-i18n="tapHint">Ýttu á setningu til að byrja að lesa þar.</p>
+      <div id="sentences" class="sentences" aria-live="polite"></div>
+
+      <div class="controls">
+        <button type="button" class="btn soft" id="prevBtn" data-i18n="prev">Fyrri setning</button>
+        <button type="button" class="btn primary big" id="playBtn" data-i18n="readAloud">Lesa upphátt</button>
+        <button type="button" class="btn soft" id="nextBtn" data-i18n="next">Næsta setning</button>
+        <button type="button" class="btn soft" id="stopBtn" data-i18n="stop">Stöðva</button>
+        <button type="button" class="btn soft" id="restartBtn" data-i18n="restart">Byrja aftur</button>
+      </div>
+
+      <div class="speed" role="group" aria-label="Hraði">
+        <span class="label" data-i18n="speed">Hraði</span>
+        <button type="button" class="chip speed-btn" data-speed="0.8" data-i18n="slow">Hægt 0.8x</button>
+        <button type="button" class="chip speed-btn" data-speed="1" data-i18n="normal">Venjulegt 1.0x</button>
+        <button type="button" class="chip speed-btn" data-speed="1.2" data-i18n="fast">Hratt 1.2x</button>
+      </div>
+
+      <label class="voice-row">
+        <span class="label" data-i18n="voice">Rödd</span>
+        <select id="voiceSelect"></select>
+      </label>
+      <p class="tip" id="voiceNote" hidden></p>
+    </section>
+
+    <section class="card" id="summaryCard" hidden>
+      <h2 data-i18n="summaryTitle">Lykilatriði</h2>
+      <div id="summaryBody"></div>
+    </section>
+
+    <section class="card">
+      <h2 data-i18n="pasteTitle">Líma texta / tölvupóst</h2>
+      <p class="hint" data-i18n="pasteHint">Límdu bréf, tölvupóst eða texta af skjánum.</p>
+      <button type="button" class="btn soft" id="pasteClip" data-i18n="pasteClip">Líma úr klemmuspjaldi</button>
+      <label class="sr-only" for="pasteArea" data-i18n="pasteTitle">Líma texta</label>
+      <textarea id="pasteArea" rows="5" data-i18n-placeholder="pastePlaceholder" placeholder="Límdu textann hér…"></textarea>
+      <button type="button" class="btn primary" id="usePaste" data-i18n="useText">Nota þennan texta</button>
+    </section>
+
+    <section class="card">
+      <h2 data-i18n="uploadTitle">Hlaða upp skjali</h2>
+      <p class="hint" data-i18n="uploadHint">PDF, Word eða textaskjal. Dragðu skjalið hingað eða ýttu til að velja.</p>
+      <label class="drop" id="dropDoc">
+        <span data-i18n="dropDoc">Ýttu hér til að velja skrá</span>
+        <input type="file" id="docFile" accept=".txt,.pdf,.docx,text/plain,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document">
+      </label>
+    </section>
+
+    <section class="card">
+      <h2 data-i18n="photoTitle">Skjáskot / mynd af bréfi</h2>
+      <p class="hint" data-i18n="photoHint">Hladdu upp mynd eða skjáskoti. Forritið les textann af myndinni.</p>
+      <label class="drop" id="dropPhoto">
+        <span data-i18n="dropPhoto">Ýttu hér til að velja mynd</span>
+        <input type="file" id="photoFile" accept="image/*">
+      </label>
+      <input type="file" id="screenPhoto" accept="image/*" hidden>
+    </section>
+
+    <section class="card">
+      <h2 data-i18n="docsTitle">Mín skjöl</h2>
+      <p class="hint" data-i18n="docsHint">Skjölin vistast í þessum síma eða tölvu. Þú heldur staðnum þar sem þú varst.</p>
+      <div id="docList" class="doc-list"></div>
+    </section>
+  </main>
+
+  <footer>
+    <p data-i18n="footer">Lestramenni · Rekstrarlausnir</p>
+  </footer>
+</body>
+</html>

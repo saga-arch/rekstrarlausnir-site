@@ -1,0 +1,937 @@
+(function () {
+  "use strict";
+
+  var SAMPLE_TITLE_IS = "Sýnishorn: Bréf frá húsfélaginu";
+  var SAMPLE_TITLE_EN = "Sample: Letter from the housing association";
+  var SAMPLE_TEXT = [
+    "Kæri íbúi.",
+    "Húsfélagið Birkilundur boðar til íbúafundar.",
+    "Fundurinn verður haldinn þriðjudaginn 12. janúar 2027.",
+    "Hann hefst klukkan 18:00 í félagsheimilinu.",
+    "Á dagskrá eru þrjú mál.",
+    "Fyrst verður farið yfir fjárhagsáætlun ársins.",
+    "Síðan verður rætt um viðgerð á þaki hússins.",
+    "Að lokum fer fram kosning í stjórn.",
+    "Áætlaður kostnaður við þakviðgerðina er 2.458.666 krónur.",
+    "Kostnaðinum verður skipt jafnt á allar íbúðir.",
+    "Fyrsta greiðsla fellur í gjalddaga 1. mars 2027.",
+    "Vinsamlegast staðfestu mætingu fyrir 8. janúar.",
+    "Ef þú hefur spurningar máttu senda tölvupóst á husfelag@example.is.",
+    "Bestu kveðjur.",
+    "Stjórn húsfélagsins."
+  ].join("\n");
+
+  var I18N = {
+    is: {
+      tagline: "Láttu tölvuna lesa bréf, tölvupóst og skjöl upphátt.",
+      welcomeEyebrow: "Sýnishorn",
+      welcomeTitle: "Góðan daginn",
+      welcomeText: "Ýttu á stóra takkann til að heyra sýnishornið. Þú getur líka sett inn þitt eigið skjal.",
+      readAloud: "Lesa upphátt",
+      pause: "Pása",
+      resume: "Halda áfram",
+      stop: "Stöðva",
+      summarize: "Draga saman lykilatriði",
+      readScreen: "Lesa skjá",
+      readScreenNow: "Lesa það sem er á skjánum",
+      stopShare: "Hætta skjádeilingu",
+      mobileTip: "Á síma: Taktu skjáskot (á iPhone ýtirðu samtímis á hliðarhnappinn og hnappinn til að hækka hljóðstyrk), ýttu svo á Lesa skjá og veldu skjáskotið. Lestramenni les það upphátt.",
+      tapHint: "Ýttu á setningu til að byrja að lesa þar.",
+      prev: "Fyrri setning",
+      next: "Næsta setning",
+      restart: "Byrja aftur",
+      speed: "Hraði",
+      slow: "Hægt 0.8x",
+      normal: "Venjulegt 1.0x",
+      fast: "Hratt 1.2x",
+      voice: "Rödd",
+      summaryTitle: "Lykilatriði",
+      pasteTitle: "Líma texta / tölvupóst",
+      pasteHint: "Límdu bréf, tölvupóst eða texta af skjánum.",
+      pasteClip: "Líma úr klemmuspjaldi",
+      pastePlaceholder: "Límdu textann hér…",
+      useText: "Nota þennan texta",
+      uploadTitle: "Hlaða upp skjali",
+      uploadHint: "PDF, Word eða textaskjal. Dragðu skjalið hingað eða ýttu til að velja.",
+      dropDoc: "Ýttu hér til að velja skrá",
+      photoTitle: "Skjáskot / mynd af bréfi",
+      photoHint: "Hladdu upp mynd eða skjáskoti. Forritið les textann af myndinni.",
+      dropPhoto: "Ýttu hér til að velja mynd",
+      docsTitle: "Mín skjöl",
+      docsHint: "Skjölin vistast í þessum síma eða tölvu. Þú heldur staðnum þar sem þú varst.",
+      footer: "Lestramenni · Rekstrarlausnir",
+      open: "Opna",
+      read: "Lesa upphátt",
+      remove: "Eyða",
+      continueReading: "Halda áfram",
+      sentenceOf: "Setning {n} af {total}",
+      sampleName: SAMPLE_TITLE_IS,
+      emptyDocs: "Engin vistuð skjöl enn.",
+      noText: "Enginn texti fannst.",
+      readingImage: "Les texta af mynd…",
+      readingFile: "Opna skjal…",
+      ocrDone: "Textinn er kominn inn og lestur hefst.",
+      shareStarting: "Veldu skjáinn sem á að deila.",
+      shareReady: "Skjádeiling er í gangi. Farðu á skjáinn sem þú vilt láta lesa og ýttu svo á Lesa það sem er á skjánum.",
+      shareStopped: "Skjádeilingu er hætt.",
+      shareDenied: "Skjádeiling var ekki leyfð. Þú getur líka tekið skjáskot og valið það hér.",
+      voiceMissing: "Engin íslensk rödd fannst á þessu tæki. Á iPhone: opnaðu Stillingar → Aðgengi → Talað efni → Raddir → Íslenska og sæktu rödd. Síðan opnarðu Lestramenni aftur.",
+      voiceOk: "Íslensk rödd er tilbúin.",
+      dates: "Dagsetningar",
+      amounts: "Upphæðir",
+      contacts: "Símar, netföng og tenglar",
+      actions: "Það sem þarf að gera",
+      noneFound: "Ekkert fannst í þessum flokki.",
+      saved: "Vistað",
+      positionSaved: "Síðast lesið",
+      unsupported: "Þessi skráartegund er ekki studd. Prófaðu PDF, Word, textaskjal eða mynd.",
+      libMissing: "Ekki tókst að hlaða lestrarhjálpinni. Athugaðu nettenginguna og reyndu aftur.",
+      pastedEmpty: "Enginn texti til að nota.",
+      confirmDelete: "Eyða þessu skjali?",
+      untitled: "Skjal"
+    },
+    en: {
+      tagline: "Let the computer read letters, email and documents aloud.",
+      welcomeEyebrow: "Sample",
+      welcomeTitle: "Good day",
+      welcomeText: "Tap the big button to hear the sample. You can also add your own document.",
+      readAloud: "Read aloud",
+      pause: "Pause",
+      resume: "Continue",
+      stop: "Stop",
+      summarize: "Summarise key points",
+      readScreen: "Read screen",
+      readScreenNow: "Read what is on the screen",
+      stopShare: "Stop sharing",
+      mobileTip: "On a phone: take a screenshot (on iPhone press the side button and the volume-up button together), then tap Read screen and choose the screenshot. Lestramenni reads it aloud.",
+      tapHint: "Tap a sentence to start reading from there.",
+      prev: "Previous sentence",
+      next: "Next sentence",
+      restart: "Start again",
+      speed: "Speed",
+      slow: "Slow 0.8x",
+      normal: "Normal 1.0x",
+      fast: "Fast 1.2x",
+      voice: "Voice",
+      summaryTitle: "Key points",
+      pasteTitle: "Paste text / email",
+      pasteHint: "Paste a letter, an email, or text from the screen.",
+      pasteClip: "Paste from clipboard",
+      pastePlaceholder: "Paste the text here…",
+      useText: "Use this text",
+      uploadTitle: "Upload a document",
+      uploadHint: "PDF, Word or text file. Drop the file here or tap to choose.",
+      dropDoc: "Tap here to choose a file",
+      photoTitle: "Screenshot / photo of a letter",
+      photoHint: "Upload a photo or screenshot. The text is read from the image.",
+      dropPhoto: "Tap here to choose a photo",
+      docsTitle: "My documents",
+      docsHint: "Documents are saved on this phone or computer, including where you stopped.",
+      footer: "Lestramenni · Rekstrarlausnir",
+      open: "Open",
+      read: "Read aloud",
+      remove: "Delete",
+      continueReading: "Continue",
+      sentenceOf: "Sentence {n} of {total}",
+      sampleName: SAMPLE_TITLE_EN,
+      emptyDocs: "No saved documents yet.",
+      noText: "No text was found.",
+      readingImage: "Reading text from the image…",
+      readingFile: "Opening document…",
+      ocrDone: "The text is ready and reading will start.",
+      shareStarting: "Choose the screen to share.",
+      shareReady: "Screen sharing is on. Go to the screen you want read, then tap Read what is on the screen.",
+      shareStopped: "Screen sharing stopped.",
+      shareDenied: "Screen sharing was not allowed. You can take a screenshot and choose it here instead.",
+      voiceMissing: "No Icelandic voice was found on this device. On iPhone: open Settings → Accessibility → Spoken Content → Voices → Icelandic and download a voice. Then open Lestramenni again.",
+      voiceOk: "An Icelandic voice is ready.",
+      dates: "Dates",
+      amounts: "Amounts",
+      contacts: "Phones, emails and links",
+      actions: "What to do",
+      noneFound: "Nothing found in this group.",
+      saved: "Saved",
+      positionSaved: "Last read",
+      unsupported: "This file type is not supported. Try PDF, Word, a text file or a photo.",
+      libMissing: "The reading helper could not load. Check the internet connection and try again.",
+      pastedEmpty: "There is no text to use.",
+      confirmDelete: "Delete this document?",
+      untitled: "Document"
+    }
+  };
+
+  var STORE = {
+    lang: "lestramenni.lang",
+    scale: "lestramenni.scale",
+    speed: "lestramenni.speed",
+    voice: "lestramenni.voice",
+    docs: "lestramenni.docs",
+    current: "lestramenni.current"
+  };
+
+  var state = {
+    lang: "is",
+    scale: 1,
+    speed: 1,
+    docs: [],
+    currentId: null,
+    sentences: [],
+    index: 0,
+    speaking: false,
+    paused: false,
+    speakToken: 0,
+    stream: null
+  };
+
+  function $(id) { return document.getElementById(id); }
+  function t(key) { return (I18N[state.lang] && I18N[state.lang][key]) || I18N.is[key] || key; }
+  function load(key, fallback) {
+    try {
+      var raw = localStorage.getItem(key);
+      if (raw == null) return fallback;
+      return JSON.parse(raw);
+    } catch (e) { return fallback; }
+  }
+  function save(key, value) {
+    try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {}
+  }
+
+  function uid() { return "d" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+
+  function splitSentences(text) {
+    var clean = String(text || "").replace(/\r/g, "").replace(/[ \t]+\n/g, "\n").trim();
+    if (!clean) return [];
+    var parts = [];
+    var buf = "";
+    for (var i = 0; i < clean.length; i++) {
+      var ch = clean[i];
+      buf += ch;
+      if (ch === "\n") {
+        var line = buf.trim();
+        if (line) parts.push(line);
+        buf = "";
+        continue;
+      }
+      if (ch === "." || ch === "!" || ch === "?") {
+        var j = i + 1;
+        while (j < clean.length && (clean[j] === "." || clean[j] === "!" || clean[j] === "?" || clean[j] === "”" || clean[j] === "\"" || clean[j] === ")")) {
+          buf += clean[j];
+          j++;
+        }
+        var k = j;
+        while (k < clean.length && (clean[k] === " " || clean[k] === "\t")) k++;
+        var next = clean[k] || "";
+        var atEnd = k >= clean.length || next === "\n";
+        var nextUpper = next && next === next.toUpperCase() && next !== next.toLowerCase();
+        if (atEnd || nextUpper) {
+          var sentence = buf.trim();
+          if (sentence) parts.push(sentence);
+          buf = "";
+          i = k - 1;
+        } else {
+          i = j - 1;
+        }
+      }
+    }
+    var tail = buf.trim();
+    if (tail) parts.push(tail);
+    return parts;
+  }
+
+  function currentDoc() {
+    for (var i = 0; i < state.docs.length; i++) if (state.docs[i].id === state.currentId) return state.docs[i];
+    return null;
+  }
+
+  function persistDocs() {
+    save(STORE.docs, state.docs);
+    save(STORE.current, state.currentId);
+  }
+
+  function ensureSample() {
+    var hasSample = state.docs.some(function (d) { return d.sample; });
+    if (!hasSample) {
+      state.docs.unshift({
+        id: "sample",
+        sample: true,
+        title: SAMPLE_TITLE_IS,
+        text: SAMPLE_TEXT,
+        index: 0,
+        updated: Date.now()
+      });
+    }
+    if (!state.currentId || !currentDoc()) state.currentId = state.docs[0].id;
+  }
+
+  function titleFor(doc) {
+    if (doc && doc.sample) return t("sampleName");
+    return (doc && doc.title) || t("untitled");
+  }
+
+  function applyLanguage() {
+    document.documentElement.lang = state.lang === "en" ? "en" : "is";
+    document.querySelectorAll("[data-i18n]").forEach(function (el) {
+      var key = el.getAttribute("data-i18n");
+      if (key === "readAloud" && (el.id === "playBtn" || el.id === "readAloudTop")) return;
+      el.textContent = t(key);
+    });
+    document.querySelectorAll("[data-i18n-placeholder]").forEach(function (el) {
+      el.setAttribute("placeholder", t(el.getAttribute("data-i18n-placeholder")));
+    });
+    $("langIs").setAttribute("aria-pressed", state.lang === "is" ? "true" : "false");
+    $("langEn").setAttribute("aria-pressed", state.lang === "en" ? "true" : "false");
+    $("langIs").classList.toggle("active", state.lang === "is");
+    $("langEn").classList.toggle("active", state.lang === "en");
+    updatePlayLabels();
+    renderReader();
+    renderDocs();
+    updateVoiceNote();
+    if (!$("summaryCard").hidden) renderSummary();
+    if (isMobile()) $("mobileTip").hidden = false;
+  }
+
+  function applyScale() {
+    document.documentElement.style.setProperty("--scale", String(state.scale));
+  }
+
+  function applySpeedButtons() {
+    document.querySelectorAll(".speed-btn").forEach(function (btn) {
+      var on = Number(btn.getAttribute("data-speed")) === Number(state.speed);
+      btn.classList.toggle("active", on);
+      btn.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+  }
+
+  function renderReader() {
+    var doc = currentDoc();
+    if (!doc) return;
+    state.sentences = splitSentences(doc.text);
+    if (state.index >= state.sentences.length) state.index = Math.max(0, state.sentences.length - 1);
+    $("docTitle").textContent = titleFor(doc);
+    var box = $("sentences");
+    box.innerHTML = "";
+    state.sentences.forEach(function (sentence, i) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "sentence" + (i === state.index ? " current" : "");
+      b.textContent = sentence;
+      b.setAttribute("data-index", String(i));
+      b.addEventListener("click", function () { jumpTo(i, true); });
+      box.appendChild(b);
+    });
+    updatePosition();
+    var current = box.querySelector(".sentence.current");
+    if (current && state.speaking) current.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }
+
+  function updatePosition() {
+    var total = state.sentences.length;
+    var n = total ? state.index + 1 : 0;
+    $("positionMeta").textContent = t("sentenceOf").replace("{n}", String(n)).replace("{total}", String(total));
+  }
+
+  function highlight() {
+    var nodes = $("sentences").querySelectorAll(".sentence");
+    nodes.forEach(function (node, i) { node.classList.toggle("current", i === state.index); });
+    updatePosition();
+    var current = $("sentences").querySelector(".sentence.current");
+    if (current) current.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }
+
+  function rememberIndex() {
+    var doc = currentDoc();
+    if (!doc) return;
+    doc.index = state.index;
+    doc.updated = Date.now();
+    persistDocs();
+  }
+
+  function updatePlayLabels() {
+    var label = t("readAloud");
+    if (state.speaking && !state.paused) label = t("pause");
+    else if (state.paused) label = t("resume");
+    $("playBtn").textContent = label;
+    $("readAloudTop").textContent = state.speaking && !state.paused ? t("pause") : t("readAloud");
+  }
+
+  function voices() {
+    if (!window.speechSynthesis) return [];
+    return window.speechSynthesis.getVoices() || [];
+  }
+
+  function isIcelandicVoice(v) {
+    var lang = (v.lang || "").toLowerCase().replace("_", "-");
+    var name = (v.name || "").toLowerCase();
+    return lang.indexOf("is") === 0 || name.indexOf("iceland") !== -1 || name.indexOf("íslensk") !== -1 || name.indexOf("dóra") !== -1 || name.indexOf("dora") !== -1;
+  }
+
+  function fillVoices() {
+    var select = $("voiceSelect");
+    var list = voices();
+    var saved = load(STORE.voice, "");
+    select.innerHTML = "";
+    if (!list.length) {
+      var opt = document.createElement("option");
+      opt.value = "";
+      opt.textContent = state.lang === "en" ? "Default voice" : "Sjálfgefin rödd";
+      select.appendChild(opt);
+      updateVoiceNote();
+      return;
+    }
+    var sorted = list.slice().sort(function (a, b) {
+      var ai = isIcelandicVoice(a) ? 0 : 1;
+      var bi = isIcelandicVoice(b) ? 0 : 1;
+      if (ai !== bi) return ai - bi;
+      return (a.name || "").localeCompare(b.name || "");
+    });
+    sorted.forEach(function (v) {
+      var opt = document.createElement("option");
+      opt.value = v.voiceURI || v.name;
+      opt.textContent = v.name + " (" + v.lang + ")";
+      select.appendChild(opt);
+    });
+    var preferred = saved && sorted.some(function (v) { return (v.voiceURI || v.name) === saved; }) ? saved : "";
+    if (!preferred) {
+      var ice = sorted.find(isIcelandicVoice);
+      preferred = ice ? (ice.voiceURI || ice.name) : (sorted[0].voiceURI || sorted[0].name);
+    }
+    select.value = preferred;
+    updateVoiceNote();
+  }
+
+  function selectedVoice() {
+    var id = $("voiceSelect").value;
+    return voices().find(function (v) { return (v.voiceURI || v.name) === id; }) || null;
+  }
+
+  function updateVoiceNote() {
+    var note = $("voiceNote");
+    var list = voices();
+    if (!list.length) {
+      note.hidden = true;
+      return;
+    }
+    var has = list.some(isIcelandicVoice);
+    note.hidden = false;
+    note.textContent = has ? t("voiceOk") : t("voiceMissing");
+  }
+
+  function stopSpeech(resetPause) {
+    state.speakToken++;
+    state.speaking = false;
+    if (resetPause !== false) state.paused = false;
+    if (window.speechSynthesis) window.speechSynthesis.cancel();
+    updatePlayLabels();
+  }
+
+  function speakFrom(index) {
+    if (!window.speechSynthesis) return;
+    if (!state.sentences.length) return;
+    state.index = Math.max(0, Math.min(index, state.sentences.length - 1));
+    state.speaking = true;
+    state.paused = false;
+    var token = ++state.speakToken;
+    window.speechSynthesis.cancel();
+    updatePlayLabels();
+    highlight();
+    rememberIndex();
+    speakCurrent(token);
+  }
+
+  function speakCurrent(token) {
+    if (token !== state.speakToken) return;
+    if (state.index >= state.sentences.length) {
+      state.speaking = false;
+      state.paused = false;
+      updatePlayLabels();
+      return;
+    }
+    var utter = new SpeechSynthesisUtterance(state.sentences[state.index]);
+    var voice = selectedVoice();
+    if (voice) {
+      utter.voice = voice;
+      utter.lang = voice.lang || "is-IS";
+    } else {
+      utter.lang = "is-IS";
+    }
+    utter.rate = Number(state.speed) || 1;
+    utter.onend = function () {
+      if (token !== state.speakToken || state.paused) return;
+      if (state.index < state.sentences.length - 1) {
+        state.index++;
+        highlight();
+        rememberIndex();
+        speakCurrent(token);
+      } else {
+        state.speaking = false;
+        state.paused = false;
+        rememberIndex();
+        updatePlayLabels();
+      }
+    };
+    utter.onerror = function () {
+      if (token !== state.speakToken) return;
+      state.speaking = false;
+      updatePlayLabels();
+    };
+    window.speechSynthesis.speak(utter);
+  }
+
+  function togglePlay() {
+    if (state.speaking && !state.paused) {
+      state.paused = true;
+      state.speaking = false;
+      state.speakToken++;
+      if (window.speechSynthesis) window.speechSynthesis.cancel();
+      rememberIndex();
+      updatePlayLabels();
+      return;
+    }
+    speakFrom(state.index);
+  }
+
+  function jumpTo(i, andSpeak) {
+    state.index = i;
+    highlight();
+    rememberIndex();
+    if (andSpeak) speakFrom(i);
+  }
+
+  function setDocument(title, text, opts) {
+    opts = opts || {};
+    var doc = {
+      id: uid(),
+      title: title || t("untitled"),
+      text: String(text || "").trim(),
+      index: 0,
+      updated: Date.now()
+    };
+    state.docs.unshift(doc);
+    state.currentId = doc.id;
+    state.index = 0;
+    persistDocs();
+    stopSpeech();
+    renderReader();
+    renderDocs();
+    $("readerCard").scrollIntoView({ behavior: "smooth", block: "start" });
+    if (opts.speak) speakFrom(0);
+  }
+
+  function openDoc(id, speak) {
+    var doc = state.docs.find(function (d) { return d.id === id; });
+    if (!doc) return;
+    stopSpeech();
+    state.currentId = id;
+    state.index = doc.index || 0;
+    persistDocs();
+    renderReader();
+    renderDocs();
+    $("readerCard").scrollIntoView({ behavior: "smooth", block: "start" });
+    if (speak) speakFrom(state.index);
+  }
+
+  function renderDocs() {
+    var list = $("docList");
+    list.innerHTML = "";
+    if (!state.docs.length) {
+      list.textContent = t("emptyDocs");
+      return;
+    }
+    state.docs.forEach(function (doc) {
+      var item = document.createElement("article");
+      item.className = "doc-item";
+      var info = document.createElement("div");
+      var h = document.createElement("h3");
+      h.textContent = titleFor(doc);
+      var meta = document.createElement("p");
+      meta.className = "meta";
+      var count = splitSentences(doc.text).length;
+      var at = Math.min((doc.index || 0) + 1, Math.max(count, 1));
+      meta.textContent = t("sentenceOf").replace("{n}", String(at)).replace("{total}", String(count));
+      var preview = document.createElement("p");
+      preview.textContent = (doc.text || "").replace(/\s+/g, " ").slice(0, 140);
+      info.appendChild(h);
+      info.appendChild(meta);
+      info.appendChild(preview);
+      var actions = document.createElement("div");
+      actions.className = "doc-actions";
+      var open = document.createElement("button");
+      open.type = "button";
+      open.className = "btn soft";
+      open.textContent = (doc.index || 0) > 0 ? t("continueReading") : t("open");
+      open.addEventListener("click", function () { openDoc(doc.id, false); });
+      var read = document.createElement("button");
+      read.type = "button";
+      read.className = "btn primary";
+      read.textContent = t("read");
+      read.addEventListener("click", function () { openDoc(doc.id, true); });
+      actions.appendChild(open);
+      actions.appendChild(read);
+      if (!doc.sample) {
+        var del = document.createElement("button");
+        del.type = "button";
+        del.className = "btn ghost";
+        del.textContent = t("remove");
+        del.addEventListener("click", function () {
+          if (!window.confirm(t("confirmDelete"))) return;
+          state.docs = state.docs.filter(function (d) { return d.id !== doc.id; });
+          if (state.currentId === doc.id) {
+            state.currentId = state.docs[0] ? state.docs[0].id : null;
+            state.index = currentDoc() ? (currentDoc().index || 0) : 0;
+          }
+          persistDocs();
+          renderReader();
+          renderDocs();
+        });
+        actions.appendChild(del);
+      }
+      item.appendChild(info);
+      item.appendChild(actions);
+      list.appendChild(item);
+    });
+  }
+
+  function unique(arr) {
+    var seen = {};
+    var out = [];
+    arr.forEach(function (x) {
+      var key = x.toLowerCase();
+      if (!seen[key]) { seen[key] = true; out.push(x); }
+    });
+    return out;
+  }
+
+  function extractSummary(text) {
+    var dates = [];
+    var months = "janúar|febrúar|mars|apríl|maí|júní|júlí|ágúst|september|október|nóvember|desember|january|february|march|april|may|june|july|august|september|october|november|december";
+    var dateRe = new RegExp("\\b\\d{1,2}\\.\\s*(?:" + months + ")(?:\\s+\\d{4})?\\b", "gi");
+    var numDate = /\b\d{1,2}[.\/]\d{1,2}[.\/]\d{2,4}\b/g;
+    var weekday = /\b(?:mánudaginn|þriðjudaginn|miðvikudaginn|fimmtudaginn|föstudaginn|laugardaginn|sunnudaginn|mánudagur|þriðjudagur)\b[^.\n]{0,40}/gi;
+    var m;
+    while ((m = dateRe.exec(text))) dates.push(m[0].trim());
+    while ((m = numDate.exec(text))) dates.push(m[0].trim());
+    var times = text.match(/\bkl(?:ukkan)?\.?\s*\d{1,2}[:.]\d{2}\b/gi) || [];
+    dates = dates.concat(times);
+
+    var amounts = [];
+    var amountRe = /\b\d{1,3}(?:\.\d{3})+(?:,\d+)?\s*(?:krónur|kr\.|ISK)?\b|\b\d+(?:,\d+)?\s*(?:krónur|kr\.|ISK)\b/gi;
+    while ((m = amountRe.exec(text))) amounts.push(m[0].trim());
+
+    var contacts = [];
+    var emailRe = /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi;
+    var linkRe = /https?:\/\/[^\s)]+/gi;
+    var phoneRe = /(?:\+354[\s-]?)?\b\d{3}[\s-]?\d{4}\b/g;
+    while ((m = emailRe.exec(text))) contacts.push(m[0]);
+    while ((m = linkRe.exec(text))) contacts.push(m[0]);
+    while ((m = phoneRe.exec(text))) contacts.push(m[0]);
+
+    var actionWords = /(vinsamlegast|staðfest|greið|gjalddag|frestur|fyrir\s+\d|mæting|skrái|skráð|skráning|sendu|sendið|hafið samband|mundu|þarf að|þarft að|deadline|please|confirm|\bpay\b|\bdue\b)/i;
+    var actions = splitSentences(text).filter(function (s) { return actionWords.test(s); });
+
+    return {
+      dates: unique(dates),
+      amounts: unique(amounts),
+      contacts: unique(contacts),
+      actions: unique(actions)
+    };
+  }
+
+  function renderSummary() {
+    var doc = currentDoc();
+    var body = $("summaryBody");
+    body.innerHTML = "";
+    if (!doc) return;
+    var sum = extractSummary(doc.text);
+    [["dates", sum.dates], ["amounts", sum.amounts], ["contacts", sum.contacts], ["actions", sum.actions]].forEach(function (pair) {
+      var group = document.createElement("div");
+      group.className = "summary-group";
+      var h = document.createElement("h3");
+      h.textContent = t(pair[0]);
+      group.appendChild(h);
+      var ul = document.createElement("ul");
+      if (!pair[1].length) {
+        var li = document.createElement("li");
+        li.textContent = t("noneFound");
+        ul.appendChild(li);
+      } else {
+        pair[1].forEach(function (item) {
+          var li = document.createElement("li");
+          li.textContent = item;
+          ul.appendChild(li);
+        });
+      }
+      group.appendChild(ul);
+      body.appendChild(group);
+    });
+    $("summaryCard").hidden = false;
+    $("summaryCard").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function setProgress(show, text, ratio) {
+    $("progressWrap").hidden = !show;
+    $("progressText").textContent = text || "";
+    $("progressBar").style.width = Math.round(Math.max(0, Math.min(1, ratio || 0)) * 100) + "%";
+  }
+
+  function isMobile() {
+    var ua = navigator.userAgent || "";
+    if (/iPhone|iPad|iPod|Android/i.test(ua)) return true;
+    if (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1) return true;
+    return false;
+  }
+
+  function canShareScreen() {
+    return !isMobile() && navigator.mediaDevices && typeof navigator.mediaDevices.getDisplayMedia === "function";
+  }
+
+  async function ocrImage(source) {
+    if (!window.Tesseract) throw new Error("lib");
+    setProgress(true, t("readingImage"), 0.05);
+    var result = await window.Tesseract.recognize(source, "isl+eng", {
+      logger: function (m) {
+        if (m && m.status === "recognizing text") setProgress(true, t("readingImage") + " " + Math.round((m.progress || 0) * 100) + "%", m.progress || 0);
+        else if (m && m.progress != null) setProgress(true, t("readingImage"), m.progress);
+      }
+    });
+    var text = (result && result.data && result.data.text) ? result.data.text.trim() : "";
+    setProgress(false);
+    return text;
+  }
+
+  async function readPdf(file) {
+    if (!window.pdfjsLib) throw new Error("lib");
+    window.pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+    var data = await file.arrayBuffer();
+    var pdf = await window.pdfjsLib.getDocument({ data: data }).promise;
+    var chunks = [];
+    for (var p = 1; p <= pdf.numPages; p++) {
+      var page = await pdf.getPage(p);
+      var content = await page.getTextContent();
+      var line = content.items.map(function (it) { return it.str; }).join(" ");
+      chunks.push(line);
+    }
+    var text = chunks.join("\n").replace(/[ \t]+/g, " ").trim();
+    if (text.replace(/\s/g, "").length > 20) return text;
+    var ocrParts = [];
+    for (var n = 1; n <= pdf.numPages; n++) {
+      var pg = await pdf.getPage(n);
+      var viewport = pg.getViewport({ scale: 2 });
+      var canvas = document.createElement("canvas");
+      canvas.width = viewport.width;
+      canvas.height = viewport.height;
+      await pg.render({ canvasContext: canvas.getContext("2d"), viewport: viewport }).promise;
+      ocrParts.push(await ocrImage(canvas));
+    }
+    return ocrParts.join("\n").trim();
+  }
+
+  async function readDocx(file) {
+    if (!window.mammoth) throw new Error("lib");
+    var buf = await file.arrayBuffer();
+    var result = await window.mammoth.extractRawText({ arrayBuffer: buf });
+    return (result.value || "").trim();
+  }
+
+  async function handleDocumentFile(file) {
+    if (!file) return;
+    var name = file.name || t("untitled");
+    var lower = name.toLowerCase();
+    setProgress(true, t("readingFile"), 0.15);
+    try {
+      var text = "";
+      if (file.type.indexOf("image/") === 0 || /\.(png|jpe?g|webp|gif|heic|bmp)$/i.test(lower)) {
+        text = await ocrImage(file);
+      } else if (lower.endsWith(".pdf") || file.type === "application/pdf") {
+        text = await readPdf(file);
+      } else if (lower.endsWith(".docx")) {
+        text = await readDocx(file);
+      } else if (lower.endsWith(".txt") || file.type.indexOf("text/") === 0) {
+        text = await file.text();
+      } else {
+        setProgress(false);
+        alert(t("unsupported"));
+        return;
+      }
+      setProgress(false);
+      if (!text || !text.trim()) { alert(t("noText")); return; }
+      setDocument(name.replace(/\.[^.]+$/, ""), text, { speak: true });
+    } catch (err) {
+      setProgress(false);
+      alert(err && err.message === "lib" ? t("libMissing") : t("noText"));
+    }
+  }
+
+  async function handlePhoto(file, speak) {
+    if (!file) return;
+    try {
+      var text = await ocrImage(file);
+      if (!text) { alert(t("noText")); return; }
+      setDocument(file.name ? file.name.replace(/\.[^.]+$/, "") : t("photoTitle"), text, { speak: speak !== false });
+    } catch (err) {
+      setProgress(false);
+      alert(err && err.message === "lib" ? t("libMissing") : t("noText"));
+    }
+  }
+
+  function stopShare() {
+    if (state.stream) {
+      state.stream.getTracks().forEach(function (tr) { tr.stop(); });
+      state.stream = null;
+    }
+    var video = $("screenVideo");
+    video.srcObject = null;
+    $("screenPanel").hidden = true;
+    $("screenStatus").textContent = t("shareStopped");
+  }
+
+  async function startShare() {
+    $("screenStatus").textContent = t("shareStarting");
+    $("screenPanel").hidden = false;
+    try {
+      var stream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: false });
+      state.stream = stream;
+      var video = $("screenVideo");
+      video.srcObject = stream;
+      await video.play();
+      $("screenStatus").textContent = t("shareReady");
+      stream.getVideoTracks()[0].addEventListener("ended", function () { stopShare(); });
+    } catch (err) {
+      $("screenStatus").textContent = t("shareDenied");
+    }
+  }
+
+  async function captureScreen() {
+    var video = $("screenVideo");
+    if (!state.stream || !video.videoWidth) {
+      $("screenStatus").textContent = t("shareReady");
+      return;
+    }
+    var canvas = document.createElement("canvas");
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    canvas.getContext("2d").drawImage(video, 0, 0);
+    try {
+      var text = await ocrImage(canvas);
+      if (!text) { alert(t("noText")); return; }
+      setDocument(state.lang === "en" ? "Screen" : "Skjár", text, { speak: true });
+    } catch (err) {
+      setProgress(false);
+      alert(err && err.message === "lib" ? t("libMissing") : t("noText"));
+    }
+  }
+
+  function onScreenButton() {
+    if (canShareScreen()) {
+      if (state.stream) {
+        $("screenPanel").hidden = false;
+        captureScreen();
+      } else {
+        startShare();
+      }
+    } else {
+      $("screenPhoto").click();
+    }
+  }
+
+  function bindDrop(label, input, handler) {
+    ["dragenter", "dragover"].forEach(function (ev) {
+      label.addEventListener(ev, function (e) { e.preventDefault(); label.classList.add("over"); });
+    });
+    ["dragleave", "drop"].forEach(function (ev) {
+      label.addEventListener(ev, function (e) { e.preventDefault(); label.classList.remove("over"); });
+    });
+    label.addEventListener("drop", function (e) {
+      var file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+      if (file) handler(file);
+    });
+    input.addEventListener("change", function () {
+      var file = input.files && input.files[0];
+      if (file) handler(file);
+      input.value = "";
+    });
+  }
+
+  function init() {
+    state.lang = load(STORE.lang, "is") === "en" ? "en" : "is";
+    state.scale = Number(load(STORE.scale, 1)) || 1;
+    state.speed = Number(load(STORE.speed, 1)) || 1;
+    state.docs = load(STORE.docs, []) || [];
+    if (!Array.isArray(state.docs)) state.docs = [];
+    state.currentId = load(STORE.current, null);
+    ensureSample();
+    var doc = currentDoc();
+    state.index = doc ? (doc.index || 0) : 0;
+    persistDocs();
+
+    applyScale();
+    applySpeedButtons();
+    if (isMobile()) $("mobileTip").hidden = false;
+    applyLanguage();
+    fillVoices();
+    if (window.speechSynthesis) {
+      window.speechSynthesis.onvoiceschanged = fillVoices;
+    }
+
+    $("langIs").addEventListener("click", function () { state.lang = "is"; save(STORE.lang, "is"); applyLanguage(); });
+    $("langEn").addEventListener("click", function () { state.lang = "en"; save(STORE.lang, "en"); applyLanguage(); });
+    $("fontDown").addEventListener("click", function () {
+      state.scale = Math.max(0.85, Math.round((state.scale - 0.1) * 100) / 100);
+      save(STORE.scale, state.scale);
+      applyScale();
+    });
+    $("fontUp").addEventListener("click", function () {
+      state.scale = Math.min(1.8, Math.round((state.scale + 0.1) * 100) / 100);
+      save(STORE.scale, state.scale);
+      applyScale();
+    });
+
+    $("readAloudTop").addEventListener("click", togglePlay);
+    $("playBtn").addEventListener("click", togglePlay);
+    $("stopBtn").addEventListener("click", function () { stopSpeech(); rememberIndex(); });
+    $("restartBtn").addEventListener("click", function () { speakFrom(0); });
+    $("prevBtn").addEventListener("click", function () { jumpTo(Math.max(0, state.index - 1), state.speaking || state.paused); });
+    $("nextBtn").addEventListener("click", function () { jumpTo(Math.min(state.sentences.length - 1, state.index + 1), state.speaking || state.paused); });
+    $("summarizeTop").addEventListener("click", renderSummary);
+    $("screenBtn").addEventListener("click", onScreenButton);
+    $("readScreenNow").addEventListener("click", captureScreen);
+    $("stopShare").addEventListener("click", stopShare);
+
+    document.querySelectorAll(".speed-btn").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        state.speed = Number(btn.getAttribute("data-speed"));
+        save(STORE.speed, state.speed);
+        applySpeedButtons();
+        if (state.speaking) speakFrom(state.index);
+      });
+    });
+    $("voiceSelect").addEventListener("change", function () {
+      save(STORE.voice, $("voiceSelect").value);
+      if (state.speaking) speakFrom(state.index);
+    });
+
+    $("usePaste").addEventListener("click", function () {
+      var text = $("pasteArea").value.trim();
+      if (!text) { alert(t("pastedEmpty")); return; }
+      setDocument((splitSentences(text)[0] || t("untitled")).slice(0, 60), text, { speak: false });
+    });
+    $("pasteClip").addEventListener("click", async function () {
+      try {
+        var text = await navigator.clipboard.readText();
+        if (text) $("pasteArea").value = text;
+      } catch (e) {
+        $("pasteArea").focus();
+      }
+    });
+
+    bindDrop($("dropDoc"), $("docFile"), handleDocumentFile);
+    bindDrop($("dropPhoto"), $("photoFile"), function (file) { handlePhoto(file, true); });
+    $("screenPhoto").addEventListener("change", function () {
+      var file = $("screenPhoto").files && $("screenPhoto").files[0];
+      if (file) handlePhoto(file, true);
+      $("screenPhoto").value = "";
+    });
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+  else init();
+})();
