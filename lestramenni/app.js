@@ -28,6 +28,7 @@
       welcomeTitle: "Góðan daginn",
       welcomeText: "Ýttu á stóra takkann til að heyra sýnishornið. Þú getur líka sett inn þitt eigið skjal.",
       readAloud: "Lesa upphátt",
+      loadingVoice: "Sæki rödd...",
       pause: "Pása",
       resume: "Halda áfram",
       stop: "Stöðva",
@@ -101,6 +102,7 @@
       welcomeTitle: "Good day",
       welcomeText: "Tap the big button to hear the sample. You can also add your own document.",
       readAloud: "Read aloud",
+      loadingVoice: "Loading voice...",
       pause: "Pause",
       resume: "Continue",
       stop: "Stop",
@@ -193,7 +195,8 @@
     stream: null,
     neural: { is: "is_IS-salka-medium", en: "en_US-amy-medium" },
     ttsDown: false,
-    usingAudio: false
+    usingAudio: false,
+    loadingVoice: false
   };
 
   var NEURAL_VOICES = {
@@ -212,6 +215,14 @@
   var audioEl = null;
   var audioUnlocked = false;
   var SILENT_WAV = "data:audio/wav;base64,UklGRiQAAABXQVZFZmF0dHMgAAABAAEAESsAACJWAAACABAAZGF0YQAAAAA=";
+
+  function prewarmTts() {
+    var base = ttsBase();
+    if (!base || typeof fetch !== "function") return;
+    try {
+      fetch(base + "/health", { method: "GET" }).catch(function () {});
+    } catch (e) {}
+  }
 
   function ttsBase() {
     var u = window.LESTRAMENNI_TTS_URL;
@@ -339,6 +350,10 @@
 
   function playUrl(url, token, done) {
     if (token !== state.speakToken) return;
+    if (state.loadingVoice) {
+      state.loadingVoice = false;
+      updatePlayLabels();
+    }
     var a = getAudio();
     a.onended = function () { if (token === state.speakToken) done(); };
     a.onerror = function () { if (token === state.speakToken) neuralFailed(token); };
@@ -349,6 +364,7 @@
 
   function neuralFailed(token) {
     if (token !== state.speakToken) return;
+    state.loadingVoice = false;
     state.ttsDown = true;
     state.usingAudio = false;
     stopAudio();
@@ -386,6 +402,7 @@
           state.speaking = false;
           state.paused = false;
           state.usingAudio = false;
+          state.loadingVoice = false;
           rememberIndex();
           updatePlayLabels();
         }
@@ -562,10 +579,12 @@
 
   function updatePlayLabels() {
     var label = t("readAloud");
-    if (state.speaking && !state.paused) label = t("pause");
+    if (state.loadingVoice && state.speaking && !state.paused) label = t("loadingVoice");
+    else if (state.speaking && !state.paused) label = t("pause");
     else if (state.paused) label = t("resume");
     $("playBtn").textContent = label;
-    $("readAloudTop").textContent = state.speaking && !state.paused ? t("pause") : t("readAloud");
+    if (state.loadingVoice && state.speaking && !state.paused) $("readAloudTop").textContent = t("loadingVoice");
+    else $("readAloudTop").textContent = state.speaking && !state.paused ? t("pause") : t("readAloud");
   }
 
   function voices() {
@@ -611,6 +630,7 @@
     if (window.speechSynthesis) window.speechSynthesis.cancel();
     stopAudio();
     state.usingAudio = false;
+    state.loadingVoice = false;
     updatePlayLabels();
   }
 
@@ -620,6 +640,7 @@
     state.index = Math.max(0, Math.min(index, state.sentences.length - 1));
     state.speaking = true;
     state.paused = false;
+    state.loadingVoice = neuralActive();
     var token = ++state.speakToken;
     if (window.speechSynthesis) window.speechSynthesis.cancel();
     stopAudio();
@@ -1104,6 +1125,7 @@
     applyLanguage();
     renderVoiceButtons();
     fillVoices();
+    prewarmTts();
     if (window.speechSynthesis) {
       window.speechSynthesis.onvoiceschanged = fillVoices;
     }
