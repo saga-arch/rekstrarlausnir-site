@@ -290,10 +290,20 @@
       nav .sub a::before { content: "› "; color: var(--muted); }
       nav ul .sub li:last-child { display: list-item; }
     }
+    @media (max-width: 560px) {
+      nav ul { justify-content: center; column-gap: .55rem; row-gap: .15rem; }
+      nav a { font-size: .88rem; padding: .2rem .15rem; }
+      nav .sub a { padding: .2rem .1rem; }
+      nav .has-sub { gap: .15rem; }
+    }
   </style><style>
     .am-assist { margin-top: 1.15rem; display: grid; grid-template-columns: .8fr 1.2fr; gap: 1.5rem; align-items: start; }
     .am-assist h3 { margin-bottom: .3rem; }
     @media (max-width: 860px) { .am-assist { grid-template-columns: 1fr; gap: .4rem; } }
+  </style><style>
+    .infraview { background: var(--paper); }
+    .iv-links { margin-top: 2rem; display: flex; flex-wrap: wrap; gap: .6rem; }
+    .iv-links .btn-ghost { margin-left: 0; margin-top: 0; }
   </style></head>
 <body>
   <a class="skip" href="#efni">Fara beint í efni</a>
@@ -309,6 +319,7 @@
             <a href="#thjonusta" aria-haspopup="true">Þjónusta</a>
             <ul class="sub">
               <li><a href="#starfsmenni">Starfsmenni</a></li>
+              <li><a href="#infraview">InfraView SI</a></li>
             </ul>
           </li>
           <li><a href="#verkefni">Verkefni</a></li>
@@ -436,8 +447,8 @@
           </article>
           <article>
             <p class="num">06</p>
-            <h3>InfraView SI</h3>
-            <p>SI-lausn til yfirsýnar yfir rekstur og innviði. Við vinnum með stofnunum og fyrirtækjum að því að sjá heildarmyndina og taka betri ákvarðanir.</p>
+            <h3><a href="#infraview">InfraView SI</a></h3>
+            <p>SI-lausn til yfirsýnar yfir rekstur og innviði. Við vinnum með stofnunum og fyrirtækjum að því að sjá heildarmyndina og taka betri ákvarðanir. <a href="#infraview">Sjá InfraView SI</a></p>
           </article>
           <article class="wide">
             <p class="num">07</p>
@@ -534,9 +545,37 @@
           <div>
             <p class="kicker">InfraView SI</p>
             <h3>Fyrir sveitarfélög og opinberar stofnanir</h3>
-            <p>Alltmenni-hlutverk fyrir opinbera aðila, svo sem Gæðastjóri, Rekstrarstjóri, Þjónustustjóri og Gagnamenni, eru einnig í boði beint inni í InfraView SI. Hægt er að byrja á 30 daga tilraunaverkefni.</p>
+            <p>Alltmenni-hlutverk fyrir opinbera aðila, svo sem Gæðastjóri, Rekstrarstjóri, Þjónustustjóri og Gagnamenni, eru einnig í boði beint inni í InfraView SI. Hægt er að byrja á 30 daga tilraunaverkefni. <a href="#infraview" style="color:#9fd0c8;text-decoration:underline;text-underline-offset:4px">Sjá InfraView SI</a></p>
           </div>
           <a class="btn btn-primary" href="mailto:saga@rekstrarlausnir.is?subject=Alltmenni">Hafa samband</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="infraview" id="infraview">
+      <div class="wrap">
+        <p class="kicker">Þjónusta · InfraView SI</p>
+        <h2>InfraView SI</h2>
+        <p class="am-tagline">Heildaryfirsýnarlausn fyrir fyrirtæki</p>
+        <p class="lede">InfraView SI sýnir allt fyrirtækið og allar deildir saman í einni skýrri, stýrðri yfirsýn. Lausnin er einnig fyrir sveitarfélög og opinberar stofnanir, sem sjá þannig rekstur sinn og innviði í einni heildarmynd.</p>
+        <p class="lede">Við hönnum einnig <strong>skjólstæðingaviðmót og innri vefi fyrir hvert fyrirtæki, með allt á einum stað</strong>, samhliða stýrðri yfirsýn.</p>
+        <div class="am-steps">
+          <div>
+            <strong>Allt fyrirtækið saman</strong>
+            <p>Stjórnendur sjá rekstur, deildir og innviði hlið við hlið, í stýrðri yfirsýn, og taka betri ákvarðanir út frá heildarmyndinni.</p>
+          </div>
+          <div>
+            <strong>Saumlaust tengt Starfsmenni</strong>
+            <p>Leigð Starfsmenni og Alltmenni, svo sem Bókmenni, Stýrimenni og Aðstoðarmenni, tengjast InfraView SI saumlaust og skila yfirsýn sinni inn í sömu heildarmynd.</p>
+          </div>
+          <div>
+            <strong>Sveitarfélög og stofnanir</strong>
+            <p>Alltmenni-hlutverk fyrir opinbera aðila eru einnig í boði beint inni í InfraView SI, og hægt er að byrja á 30 daga tilraunaverkefni.</p>
+          </div>
+        </div>
+        <div class="iv-links">
+          <a class="btn btn-primary" href="mailto:saga@rekstrarlausnir.is?subject=InfraView%20SI">Hafa samband</a>
+          <a class="btn btn-ghost" href="#starfsmenni">Sjá Starfsmenni</a>
         </div>
       </div>
     </section>
