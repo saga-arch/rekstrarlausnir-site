@@ -352,6 +352,30 @@
     .am-why-grid p { color: var(--muted); }
     .am-why-grid p strong { display: inline; color: var(--ink); margin: 0; }
     @media (max-width: 860px) { .am-why-grid { grid-template-columns: 1fr; } .am-why { padding: 1.25rem 1.1rem 1.3rem; } }
+  </style><style>
+    .am-pick { margin-top: 2.25rem; padding: 1.6rem 1.6rem 1.7rem; background: var(--paper); border: 1px solid var(--line); border-radius: 18px; }
+    .am-pick-title { font-size: 1.45rem; color: var(--teal-deep); margin-bottom: .2rem; }
+    .am-pick-group { margin-top: 1.3rem; }
+    .am-pick-sub { font-family: var(--display); font-size: 1.12rem; color: var(--teal-dark); margin: 0 0 .7rem; padding-bottom: .4rem; border-bottom: 2px solid rgba(53,127,142,.25); }
+    .am-pick-note { color: var(--muted); font-size: .98rem; margin: -.25rem 0 .8rem; }
+    .am-pick-grid { display: grid; gap: .8rem; }
+    .am-pick-4 { grid-template-columns: repeat(4, 1fr); }
+    .am-pick-2 { grid-template-columns: repeat(2, 1fr); }
+    .am-pick-btn { display: flex; flex-direction: column; gap: .3rem; background: var(--white); border: 1px solid var(--line); border-radius: 14px; padding: 1rem 1.05rem .95rem; text-decoration: none; color: var(--ink); transition: border-color .15s, box-shadow .15s, transform .15s; }
+    .am-pick-btn:hover, .am-pick-btn:focus-visible { border-color: var(--teal); box-shadow: 0 6px 18px rgba(14,47,54,.10); transform: translateY(-2px); }
+    .am-pick-btn:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+    .am-pick-name { font-family: var(--display); font-weight: 600; font-size: 1.08rem; color: var(--teal-dark); line-height: 1.25; }
+    .am-pick-desc { color: var(--muted); font-size: .95rem; line-height: 1.4; }
+    .am-pick-go { margin-top: auto; padding-top: .45rem; font-family: var(--display); font-weight: 600; font-size: .95rem; color: var(--teal); }
+    .am-pick-btn:hover .am-pick-go { color: var(--teal-dark); }
+    .am-pick-trial { border-color: rgba(108,68,166,.45); }
+    .am-pick-trial .am-pick-go { color: var(--purple); }
+    .am-pick-role { flex-direction: row; align-items: center; justify-content: space-between; gap: .6rem; padding: .85rem 1.05rem; }
+    .am-pick-role .am-pick-go { margin-top: 0; padding-top: 0; white-space: nowrap; }
+    @media (max-width: 860px) { .am-pick-4 { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 560px) { .am-pick { padding: 1.25rem 1.1rem 1.3rem; } .am-pick-2 { grid-template-columns: 1fr; } }
+    @media (max-width: 560px) { .am-pick-role { flex-direction: column; align-items: flex-start; gap: .2rem; } .am-pick-role .am-pick-go { padding-top: .2rem; } }
+    @media (max-width: 380px) { .am-pick-4 { grid-template-columns: 1fr; } }
   </style></head>
 <body>
   <a class="skip" href="#efni">Fara beint í efni</a>
@@ -549,6 +573,91 @@
           </div>
         </div>
 
+        <div class="am-pick" id="veldu-menni">
+          <h3 class="am-pick-title">Veldu þitt menni</h3>
+
+          <div class="am-pick-group">
+            <h4 class="am-pick-sub">Aðstoðar- og bókhaldsmenni</h4>
+            <div class="am-pick-grid am-pick-4">
+            <a class="am-pick-btn am-pick-trial" href="mailto:starfsmenni@rekstrarlausnir.is?subject=Fr%C3%AD%20prufuvika%20%E2%80%94%20A%C3%B0sto%C3%B0armenni">
+              <span class="am-pick-name">Aðstoðarmenni</span>
+              <span class="am-pick-desc">29.990 kr./mán. · 7 daga frí prufuvika</span>
+              <span class="am-pick-go">Ráða <span aria-hidden="true">→</span></span>
+            </a>
+            <a class="am-pick-btn" href="mailto:bokmenni@rekstrarlausnir.is?subject=F%C3%A1%20m%C3%A9r%20B%C3%B3kmenni">
+              <span class="am-pick-name">Bókmenni</span>
+              <span class="am-pick-desc">frá 19.990 kr./mán.</span>
+              <span class="am-pick-go">Ráða <span aria-hidden="true">→</span></span>
+            </a>
+            <a class="am-pick-btn" href="mailto:bokmenni@rekstrarlausnir.is?subject=Fyrirspurn%20%E2%80%94%20Tilbo%C3%B0smenni">
+              <span class="am-pick-name">Tilboðsmenni</span>
+              <span class="am-pick-desc">raddstýrð tilboð í Easyrra</span>
+              <span class="am-pick-go">Ráða <span aria-hidden="true">→</span></span>
+            </a>
+            <a class="am-pick-btn" href="mailto:bokmenni@rekstrarlausnir.is?subject=Fyrirspurn%20%E2%80%94%20Sk%C3%BDrslumenni">
+              <span class="am-pick-name">Skýrslumenni</span>
+              <span class="am-pick-desc">verkáætlun og verkskil í Easyrra</span>
+              <span class="am-pick-go">Ráða <span aria-hidden="true">→</span></span>
+            </a>
+            </div>
+          </div>
+
+          <div class="am-pick-group">
+            <h4 class="am-pick-sub">Stjórnmenni</h4>
+            <p class="am-pick-note">Fullt starfsmenni 79.990 kr. · með starfsmanni í bakgrunni 149.990 kr./mán.</p>
+            <div class="am-pick-grid am-pick-4 am-pick-roles">
+            <a class="am-pick-btn am-pick-role" href="mailto:starfsmenni@rekstrarlausnir.is?subject=Fyrirspurn%20%E2%80%94%20Rekstrarstj%C3%B3ri">
+              <span class="am-pick-name">Rekstrarstjóri</span>
+              <span class="am-pick-go">Ráða <span aria-hidden="true">→</span></span>
+            </a>
+            <a class="am-pick-btn am-pick-role" href="mailto:starfsmenni@rekstrarlausnir.is?subject=Fyrirspurn%20%E2%80%94%20Veitingastj%C3%B3ri">
+              <span class="am-pick-name">Veitingastjóri</span>
+              <span class="am-pick-go">Ráða <span aria-hidden="true">→</span></span>
+            </a>
+            <a class="am-pick-btn am-pick-role" href="mailto:starfsmenni@rekstrarlausnir.is?subject=Fyrirspurn%20%E2%80%94%20Verslunarstj%C3%B3ri">
+              <span class="am-pick-name">Verslunarstjóri</span>
+              <span class="am-pick-go">Ráða <span aria-hidden="true">→</span></span>
+            </a>
+            <a class="am-pick-btn am-pick-role" href="mailto:starfsmenni@rekstrarlausnir.is?subject=Fyrirspurn%20%E2%80%94%20Mannau%C3%B0sstj%C3%B3ri">
+              <span class="am-pick-name">Mannauðsstjóri</span>
+              <span class="am-pick-go">Ráða <span aria-hidden="true">→</span></span>
+            </a>
+            <a class="am-pick-btn am-pick-role" href="mailto:starfsmenni@rekstrarlausnir.is?subject=Fyrirspurn%20%E2%80%94%20G%C3%A6%C3%B0astj%C3%B3ri">
+              <span class="am-pick-name">Gæðastjóri</span>
+              <span class="am-pick-go">Ráða <span aria-hidden="true">→</span></span>
+            </a>
+            <a class="am-pick-btn am-pick-role" href="mailto:starfsmenni@rekstrarlausnir.is?subject=Fyrirspurn%20%E2%80%94%20Vi%C3%B0skiptastj%C3%B3ri">
+              <span class="am-pick-name">Viðskiptastjóri</span>
+              <span class="am-pick-go">Ráða <span aria-hidden="true">→</span></span>
+            </a>
+            <a class="am-pick-btn am-pick-role" href="mailto:starfsmenni@rekstrarlausnir.is?subject=Fyrirspurn%20%E2%80%94%20%C3%9Ej%C3%B3nustustj%C3%B3ri">
+              <span class="am-pick-name">Þjónustustjóri</span>
+              <span class="am-pick-go">Ráða <span aria-hidden="true">→</span></span>
+            </a>
+            <a class="am-pick-btn am-pick-role" href="mailto:starfsmenni@rekstrarlausnir.is?subject=Fyrirspurn%20%E2%80%94%20Gagnamenni">
+              <span class="am-pick-name">Gagnamenni</span>
+              <span class="am-pick-go">Ráða <span aria-hidden="true">→</span></span>
+            </a>
+            </div>
+          </div>
+
+          <div class="am-pick-group">
+            <h4 class="am-pick-sub">Spjall- og svarmenni</h4>
+            <div class="am-pick-grid am-pick-2">
+            <a class="am-pick-btn" href="mailto:starfsmenni@rekstrarlausnir.is?subject=Fyrirspurn%20%E2%80%94%20Spjallmenni">
+              <span class="am-pick-name">Spjallmenni</span>
+              <span class="am-pick-desc">vefspjall og skilaboðaþjónusta á íslensku</span>
+              <span class="am-pick-go">Ráða <span aria-hidden="true">→</span></span>
+            </a>
+            <a class="am-pick-btn" href="mailto:starfsmenni@rekstrarlausnir.is?subject=Fyrirspurn%20%E2%80%94%20Svarmenni">
+              <span class="am-pick-name">Svarmenni</span>
+              <span class="am-pick-desc">svarar fyrirspurnum og póstum samstundis allan sólarhringinn</span>
+              <span class="am-pick-go">Ráða <span aria-hidden="true">→</span></span>
+            </a>
+            </div>
+          </div>
+        </div>
+
         <div class="am-grid">
           <article class="am-card">
             <p class="num">Easyrra</p>
@@ -568,7 +677,7 @@
               <li><strong>Ársreikningagerð</strong> – verðlögð eftir stærð fyrirtækis.</li>
             </ul>
             <p style="margin-top:.9rem">Flæðið er saumlaust: samþykkt tilboð úr Tilboðsmenni verður að verkáætlun og verkskilum hjá Skýrslumenni, og þaðan fer það beint í reikning og bókhald hjá Bókmenni, án þess að nokkuð sé slegið tvisvar inn.</p>
-            <a class="btn btn-primary am-cta" href="mailto:saga@rekstrarlausnir.is?subject=Fyrirspurn%20%E2%80%94%20B%C3%B3kmenni%20%2F%20Easyrra">Fá mér Bókmenni</a>
+            <a class="btn btn-primary am-cta" href="mailto:bokmenni@rekstrarlausnir.is?subject=Fyrirspurn%20%E2%80%94%20B%C3%B3kmenni%20%2F%20Easyrra">Fá mér Bókmenni</a>
           </article>
 
           <article class="am-card">
@@ -590,19 +699,19 @@
                 <p class="am-trial">Frí prufuvika · 7 dagar frítt</p>
                 <p class="amount">29.990 kr.<small>/mán.</small></p>
                 <p>Þægindi og þjónustustýringar. Persónulegur aðstoðarmaður fyrir einstaklinga og fyrirtæki sem heldur utan um bókanir, tímasetningar, erindi og samskipti við þjónustuaðila, og minnir á það sem þarf að gera.</p>
-                <a class="btn btn-primary am-cta am-cta-trial" href="mailto:saga@rekstrarlausnir.is?subject=Fr%C3%AD%20prufuvika%20%E2%80%94%20A%C3%B0sto%C3%B0armenni&amp;body=G%C3%B3%C3%B0an%20dag%0A%0A%C3%89g%20vil%20gjarnan%20byrja%207%20daga%20fr%C3%ADa%20prufuviku%20%C3%A1%20A%C3%B0sto%C3%B0armenni.%0A%0ANafn%3A%0AFyrirt%C3%A6ki%3A%0AS%C3%ADmi%3A">Byrja 7 daga fría prufuviku</a>
+                <a class="btn btn-primary am-cta am-cta-trial" href="mailto:starfsmenni@rekstrarlausnir.is?subject=Fr%C3%AD%20prufuvika%20%E2%80%94%20A%C3%B0sto%C3%B0armenni&amp;body=G%C3%B3%C3%B0an%20dag%0A%0A%C3%89g%20vil%20gjarnan%20byrja%207%20daga%20fr%C3%ADa%20prufuviku%20%C3%A1%20A%C3%B0sto%C3%B0armenni.%0A%0ANafn%3A%0AFyrirt%C3%A6ki%3A%0AS%C3%ADmi%3A">Byrja 7 daga fría prufuviku</a>
               </div>
               <div class="am-tier">
                 <p class="tier-name">Fullt starfsmenni</p>
                 <p class="amount">79.990 kr.<small>/mán.</small></p>
                 <p>Sér um allt sem þarf að sjá um — líka erfiðustu verkin. Ykkar starfsmaður samþykkir ef þess krefur, annars er fullt sjálfstæði í boði með daglegum verkefnaskýrslum og daglegum beinum verkefnum — bæði breytilegum og stöðluðum sem þarf að sjá um hjá ykkur. Framúrskarandi samskiptahæfni sem við sníðum betur eftir ykkar áherslum.</p>
-                <a class="btn btn-primary am-cta" href="mailto:saga@rekstrarlausnir.is?subject=Fyrirspurn%20%E2%80%94%20Fullt%20starfsmenni%20%2879.990%20kr.%29">Óska eftir Fullu starfsmenni</a>
+                <a class="btn btn-primary am-cta" href="mailto:starfsmenni@rekstrarlausnir.is?subject=Fyrirspurn%20%E2%80%94%20Fullt%20starfsmenni%20%2879.990%20kr.%29">Óska eftir Fullu starfsmenni</a>
               </div>
               <div class="am-tier">
                 <p class="tier-name">Fullt starfsmenni með okkar starfsmanni í bakgrunni</p>
                 <p class="amount">149.990 kr.<small>/mán.</small></p>
                 <p>Með okkar yfirsýnarstarfsmanni eftir þörfum, sem sér um yfirferð og samþykki.</p>
-                <a class="btn btn-primary am-cta" href="mailto:saga@rekstrarlausnir.is?subject=Fyrirspurn%20%E2%80%94%20Fullt%20starfsmenni%20me%C3%B0%20starfsmanni%20%C3%AD%20bakgrunni%20%28149.990%20kr.%29">Óska eftir alhliða þjónustu</a>
+                <a class="btn btn-primary am-cta" href="mailto:starfsmenni@rekstrarlausnir.is?subject=Fyrirspurn%20%E2%80%94%20Fullt%20starfsmenni%20me%C3%B0%20starfsmanni%20%C3%AD%20bakgrunni%20%28149.990%20kr.%29">Óska eftir alhliða þjónustu</a>
               </div>
             </div>
             <p class="am-compare">Verðin eru á hvert stýrimenni. Til samanburðar kostar fullt starf á launaskrá að jafnaði 700.000–900.000 kr. á mánuði, að launatengdum gjöldum meðtöldum. Það er um 89–91% lægra verð með innri yfirsýn og um 79–83% lægra með fullu starfsmenni með okkar starfsmanni í bakgrunni.</p>
