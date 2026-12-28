@@ -183,6 +183,13 @@
           </div>
         </div>
         <div class="field">
+          <label data-i18n="roundLabel">Umferð</label>
+          <div class="role-row" id="roundRow">
+            <button type="button" class="chip" data-round="round1_baseline" aria-pressed="false" data-i18n="round1">Umferð 1 — Sami grunnur</button>
+            <button type="button" class="chip active" data-round="round2_style_specific" aria-pressed="true" data-i18n="round2">Umferð 2 — Stílsniðinn texti</button>
+          </div>
+        </div>
+        <div class="field">
           <label data-i18n="roleLabel">Tegund raddar</label>
           <div class="role-row">
             <button type="button" class="chip active" id="roleOwn" aria-pressed="true" data-i18n="roleOwn">Okkar eigin rödd</button>
@@ -266,6 +273,35 @@
   (function () {
     "use strict";
 
+    // Umferð 1 — Sami grunnur: the same 10 baseline sentences in every delivery style.
+    var BASELINE_PROMPTS = {
+      is: [
+        "Góðan daginn og velkomin. Þetta er hrein upptaka af röddinni minni fyrir Lestramenni.",
+        "Í dag skín sólin yfir borgina og sjórinn er ótrúlega kyrr og blár.",
+        "Þetta er sjötti dagur mánaðarins og veðrið er milt og rólegt.",
+        "Við skulum taka þátt í góðu samtali og hlusta vandlega á hvert einasta orð.",
+        "Þegar bréf eða tölvupóstur berst er þægilegt að láta lesa textann rólega upphátt.",
+        "Í eldhúsinu ilmar nýlagað kaffi, volgt brauð og smjör á hreinu borði.",
+        "Áætlaður kostnaður við verkið er tvær milljónir og fjögur hundruð þúsund krónur.",
+        "Hægt er að stöðva lesturinn hvenær sem er, fara til baka um eina setningu og halda áfram.",
+        "Takk fyrir að gefa þér tíma til að hlusta. Eigðu alveg yndislegan og friðsælan dag.",
+        "Lestramenni notar sjálfstæða SI-raddvél sem vinnur hratt, skýrt og af fullri virðingu við röddina þína."
+      ],
+      en: [
+        "Good day and welcome. This is a clean recording of my own voice for Lestramenni.",
+        "The morning light feels warm and calm across the quiet harbor and the hills.",
+        "This is the sixth day of the month, and the air outside is crisp and clear.",
+        "When a long letter or email arrives, it helps to hear every sentence read aloud.",
+        "Please confirm your attendance before Friday evening at half past six.",
+        "Fresh coffee, warm bread, and a peaceful table make any morning feel lighter.",
+        "The estimated budget for the roof repair is twenty-four thousand dollars.",
+        "You can pause at any time, step back one sentence, or adjust the reading speed.",
+        "Thank you for taking a moment to listen. I hope you have a truly wonderful day.",
+        "Lestramenni runs on our own sovereign SI voice engine, built for clarity and warmth."
+      ]
+    };
+
+    // Umferð 2 — Stílsniðinn texti: 10 sentences written for each delivery style.
     var PROMPTS = {
       warm_calm: {
         is: [
@@ -384,6 +420,9 @@
         speakerLabel: "Nafn raddgjafa",
         speakerPlaceholder: "t.d. Saga",
         styleLabel: "Stíll",
+        roundLabel: "Umferð",
+        round1: "Umferð 1 — Sami grunnur",
+        round2: "Umferð 2 — Stílsniðinn texti",
         styleWarm: "Hlýr og rólegur",
         styleFormal: "Formlegur og alvarlegur",
         styleNews: "Frétta- og skýrslustíll",
@@ -427,6 +466,9 @@
         speakerLabel: "Speaker name",
         speakerPlaceholder: "e.g. Saga",
         styleLabel: "Delivery Style",
+        roundLabel: "Round",
+        round1: "Round 1 — Same baseline text",
+        round2: "Round 2 — Style-specific text",
         styleWarm: "Warm & Calm",
         styleFormal: "Formal & Serious",
         styleNews: "News & Briefing",
@@ -467,6 +509,7 @@
       recLang: "is",
       role: "own_voice",
       deliveryStyle: "warm_calm",
+      promptRound: "round2_style_specific",
       index: 0,
       clips: {},
       recording: false,
@@ -484,10 +527,12 @@
     // Each delivery style has its own 10 prompts per language, and recordings are
     // kept separately for every language + style pair so clips never mix styles.
     function prompts() {
+      if (state.promptRound === "round1_baseline") return BASELINE_PROMPTS[state.recLang] || BASELINE_PROMPTS.is;
       var byStyle = PROMPTS[state.deliveryStyle] || PROMPTS.warm_calm;
       return byStyle[state.recLang] || byStyle.is;
     }
-    function clipKey() { return state.recLang + ":" + state.deliveryStyle; }
+    // Recordings are kept separately for every language + style + round combination.
+    function clipKey() { return state.recLang + ":" + state.deliveryStyle + ":" + state.promptRound; }
     function clipMap() {
       var k = clipKey();
       if (!state.clips[k]) state.clips[k] = {};
@@ -658,6 +703,7 @@
             prompt: prompts()[idx],
             deliveryStyle: state.deliveryStyle,
             recLang: state.recLang,
+            promptRound: state.promptRound,
             blob: blob,
             url: URL.createObjectURL(blob),
             mimeType: finalMime,
@@ -692,6 +738,7 @@
           filename: c.filename,
           prompt: c.prompt,
           delivery_style: c.deliveryStyle || state.deliveryStyle,
+          prompt_round: c.promptRound || state.promptRound,
           language: (c.recLang || state.recLang) === "en" ? "en-US" : "is-IS",
           mime_type: c.mimeType,
           size_bytes: c.blob.size,
@@ -707,6 +754,7 @@
         speaker_name: speaker,
         voice_role: state.role,
         deliveryStyle: state.deliveryStyle,
+        prompt_round: state.promptRound,
         consent: {
           granted: $("consentCheck").checked,
           statement: t("consentText"),
@@ -857,6 +905,20 @@
       });
     });
 
+    document.querySelectorAll("#roundRow [data-round]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        if (state.recording) return;
+        var nextRound = btn.getAttribute("data-round") === "round1_baseline" ? "round1_baseline" : "round2_style_specific";
+        if (nextRound !== state.promptRound) { state.promptRound = nextRound; state.index = 0; showBanner("recStatus", ""); }
+        document.querySelectorAll("#roundRow [data-round]").forEach(function (other) {
+          var on = other === btn;
+          other.classList.toggle("active", on);
+          other.setAttribute("aria-pressed", on ? "true" : "false");
+        });
+        renderPrompt();
+      });
+    });
+
     $("roleOwn").addEventListener("click", function () {
       state.role = "own_voice";
       $("roleOwn").classList.add("active"); $("roleOwn").setAttribute("aria-pressed", "true");
@@ -904,7 +966,7 @@
         });
       })).then(function () {
         var zipBlob = buildZip(entries);
-        var packName = "lestramenni-voice-" + slug(manifest.speaker_name) + "-" + state.recLang + "-" + state.deliveryStyle + ".zip";
+        var packName = "lestramenni-voice-" + slug(manifest.speaker_name) + "-" + state.recLang + "-" + state.deliveryStyle + "-" + (state.promptRound === "round1_baseline" ? "round1" : "round2") + ".zip";
         triggerDownload(zipBlob, packName);
         showBanner("exportStatus", t("exportDone").replace("{count}", String(keys.length)), false);
       });
