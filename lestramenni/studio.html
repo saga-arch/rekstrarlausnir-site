@@ -267,30 +267,110 @@
     "use strict";
 
     var PROMPTS = {
-      is: [
-        "Góðan daginn og velkomin. Þetta er hrein upptaka af röddinni minni fyrir Lestramenni.",
-        "Í dag skín sólin yfir borgina og sjórinn er ótrúlega kyrr og blár.",
-        "Þetta er sjötti dagur mánaðarins og veðrið er milt og rólegt.",
-        "Við skulum taka þátt í góðu samtali og hlusta vandlega á hvert einasta orð.",
-        "Þegar bréf eða tölvupóstur berst er þægilegt að láta lesa textann rólega upphátt.",
-        "Í eldhúsinu ilmar nýlagað kaffi, volgt brauð og smjör á hreinu borði.",
-        "Áætlaður kostnaður við verkið er tvær milljónir og fjögur hundruð þúsund krónur.",
-        "Hægt er að stöðva lesturinn hvenær sem er, fara til baka um eina setningu og halda áfram.",
-        "Takk fyrir að gefa þér tíma til að hlusta. Eigðu alveg yndislegan og friðsælan dag.",
-        "Lestramenni notar sjálfstæða SI-raddvél sem vinnur hratt, skýrt og af fullri virðingu við röddina þína."
-      ],
-      en: [
-        "Good day and welcome. This is a clean recording of my own voice for Lestramenni.",
-        "The morning light feels warm and calm across the quiet harbor and the hills.",
-        "This is the sixth day of the month, and the air outside is crisp and clear.",
-        "When a long letter or email arrives, it helps to hear every sentence read aloud.",
-        "Please confirm your attendance before Friday evening at half past six.",
-        "Fresh coffee, warm bread, and a peaceful table make any morning feel lighter.",
-        "The estimated budget for the roof repair is twenty-four thousand dollars.",
-        "You can pause at any time, step back one sentence, or adjust the reading speed.",
-        "Thank you for taking a moment to listen. I hope you have a truly wonderful day.",
-        "Lestramenni runs on our own sovereign SI voice engine, built for clarity and warmth."
-      ]
+      warm_calm: {
+        is: [
+          "Komdu inn og sestu hérna hjá mér, það er nóg af tíma og engin þörf á að flýta sér.",
+          "Ég hellti heitu kakói í bollann þinn og lagði mjúka teppið yfir stólinn við gluggann.",
+          "Úti er logn og kyrrð, og smáfuglarnir syngja lágt í garðinum fyrir aftan húsið.",
+          "Ef þreytan sækir að þér skaltu bara hvíla þig um stund. Ég er hérna og hlusta á þig af hlýju.",
+          "Við getum gengið rólega niður að ströndinni og tínt fallega, slétta steina í fjörunni.",
+          "Kvöldmaturinn er tilbúinn: heit súpa, nýbakað brauð og smjör sem bráðnar ofan á.",
+          "Andaðu djúpt, slakaðu á öxlunum og leyfðu huganum að hvílast í nokkrar mínútur.",
+          "Amma sendi þér kæra kveðju og sagðist hlakka ótrúlega mikið til að sjá þig um helgina.",
+          "Stutt saga fyrir svefninn, lesin með lágri og vinalegri rödd, gerir kvöldið hlýtt og notalegt.",
+          "Góða nótt, elsku vinur. Sofðu vel og vaknaðu með bros á vör í fyrramálið."
+        ],
+        en: [
+          "Come in and sit with me. There is plenty of time, and nothing here needs to be rushed.",
+          "I poured you a warm cup of cocoa and left the soft blanket folded over the chair by the window.",
+          "Outside it is still and quiet, and the little birds are singing softly in the garden behind the house.",
+          "If you are tired, just rest for a while. I am right here, and I am happy to listen.",
+          "We can walk slowly down to the shore and gather smooth, pretty stones along the water.",
+          "Dinner is ready: hot soup, freshly baked bread, and butter melting on top.",
+          "Take a deep breath, let your shoulders drop, and give your thoughts a few minutes to rest.",
+          "Grandma sent you her warmest love and said she is really looking forward to seeing you this weekend.",
+          "A short story before bed, read in a low and friendly voice, makes the evening feel cozy and safe.",
+          "Good night, dear friend. Sleep well, and wake up rested and smiling in the morning."
+        ]
+      },
+      formal_serious: {
+        is: [
+          "Samkvæmt samningi ber að greiða reikninginn eigi síðar en tólfta janúar næstkomandi.",
+          "Fundur stjórnar hefst klukkan níu að morgni sjötta mars í fundarsal á annarri hæð.",
+          "Heildarfjárhæðin er tvær milljónir fjögur hundruð og fimmtíu þúsund krónur, að meðtöldum virðisaukaskatti.",
+          "Umsækjandi skal skila undirrituðum gögnum innan tíu virkra daga frá móttöku þessa bréfs.",
+          "Ákvörðunin tekur gildi sjöunda apríl og gildir þar til henni er breytt með formlegri tilkynningu.",
+          "Vinsamlegast staðfestið móttöku þessa erindis og tilgreinið nafn, kennitölu og netfang tengiliðar.",
+          "Óheimilt er að afrita, dreifa eða birta efni skjalsins án skriflegs leyfis útgefanda.",
+          "Ársreikningur félagsins var samþykktur á aðalfundi og lagður fram til opinberrar birtingar.",
+          "Frestur til að skila athugasemdum rennur út klukkan fjögur síðdegis þann tuttugasta og fyrsta maí.",
+          "Við þökkum fyrir samstarfið og óskum eftir skriflegri staðfestingu á næstu skrefum málsins."
+        ],
+        en: [
+          "Under the agreement, the invoice must be paid no later than the twelfth of January.",
+          "The board meeting begins at nine in the morning on the sixth of March, in the meeting room on the second floor.",
+          "The total amount is two million four hundred and fifty thousand krónur, including value-added tax.",
+          "The applicant shall submit the signed documents within ten working days of receiving this letter.",
+          "This decision takes effect on the seventh of April and remains valid until it is formally amended.",
+          "Please confirm receipt of this notice and state the name, identification number, and email address of the contact person.",
+          "It is not permitted to copy, distribute, or publish the contents of this document without the written permission of the issuer.",
+          "The annual accounts of the company were approved at the general meeting and filed for public record.",
+          "The deadline for submitting comments expires at four in the afternoon on the twenty-first of May.",
+          "We thank you for your cooperation and request written confirmation of the next steps in this matter."
+        ]
+      },
+      news_briefing: {
+        is: [
+          "Góðan daginn. Hér eru helstu fréttir dagsins, lesnar í stuttu máli.",
+          "Veðurstofan gerir ráð fyrir norðaustanátt, éljagangi norðanlands og hægum vindi syðra.",
+          "Alþingi samþykkti í gær frumvarp um bættar samgöngur á landsbyggðinni.",
+          "Seðlabankinn tilkynnti að verðbólga hefði lækkað í þrjú komma tvö prósent á síðasta ársfjórðungi.",
+          "Vegagerðin segir að Hellisheiði sé fær öllum bílum, en hálka sé á heiðum fyrir austan.",
+          "Landsliðið sigraði í kvöld með þremur mörkum gegn einu og heldur efsta sæti riðilsins.",
+          "Lögreglan biður ökumenn að aka varlega, því skyggni er lítið á höfuðborgarsvæðinu.",
+          "Útflutningur á ferskum fiski jókst um sjö prósent milli ára, samkvæmt nýjum tölum Hagstofunnar.",
+          "Í kvöldfréttum verður fjallað nánar um orkumál, húsnæðisverð og stöðu vinnumarkaðarins.",
+          "Þetta voru helstu fréttir. Næsti fréttatími hefst klukkan sex, og við óskum ykkur góðs kvölds."
+        ],
+        en: [
+          "Good morning. Here are the main headlines of the day, read briefly and clearly.",
+          "The weather office expects a northeasterly wind, snow showers in the north, and light winds in the south.",
+          "Parliament approved a bill yesterday to improve transport links across the countryside.",
+          "The central bank announced that inflation had eased to three point two percent in the last quarter.",
+          "The road authority says the mountain pass is open to all cars, though ice remains on the eastern heaths.",
+          "The national team won tonight by three goals to one and keeps its place at the top of the group.",
+          "Police are asking drivers to take care, because visibility is poor around the capital this evening.",
+          "Exports of fresh fish rose by seven percent from a year earlier, according to new figures from the statistics office.",
+          "In tonight's late news we will look more closely at energy, housing prices, and the state of the labour market.",
+          "Those were the main headlines. The next bulletin begins at six, and we wish you a pleasant evening."
+        ]
+      },
+      storytelling: {
+        is: [
+          "Það var einu sinni lítið hús við kyrrláta höfn, þar sem ljósin spegluðust í svörtu vatninu.",
+          "Um vetrarnótt féll snjórinn hljóðlega yfir fjöllin, og tunglið lýsti upp dalinn eins og silfur.",
+          "„Komdu nær,“ hvíslaði gamla konan, „ég ætla að segja þér sögu sem enginn hefur heyrt í langan tíma.“",
+          "Báturinn vaggaði mjúklega við bryggjuna, og í fjarska heyrðist öldugjálfur og lágur söngur sjómanna.",
+          "Stúlkan gekk inn í skóginn, þar sem mosinn var mjúkur og loftið ilmaði af lyngi og rigningu.",
+          "Skyndilega opnaðist hurðin… og inni beið hlý birta, ilmur af kanil og rödd sem kallaði nafn hennar.",
+          "Norðurljósin dönsuðu yfir jöklinum, græn og fjólublá, eins og himinninn væri að anda.",
+          "Hann staldraði við, leit upp í stjörnubjartan himininn og hugsaði um alla þá sem höfðu gengið þennan veg á undan honum.",
+          "Í litla þorpinu kviknuðu kertaljós í hverjum glugga, eitt af öðru, þar til nóttin varð hlý og gullin.",
+          "Og þannig lauk sögunni, ekki með hávaða, heldur með kyrrð, brosi og loforði um að hittast aftur."
+        ],
+        en: [
+          "Once upon a time there was a little house beside a quiet harbour, where the lights shimmered on the dark water.",
+          "On a winter night the snow fell silently over the mountains, and the moon lit up the valley like silver.",
+          "“Come closer,” the old woman whispered, “I am going to tell you a story that no one has heard for a very long time.”",
+          "The boat rocked gently against the pier, and far away came the hush of waves and the low song of sailors.",
+          "The girl walked into the forest, where the moss was soft and the air smelled of heather and rain.",
+          "Suddenly the door swung open… and inside there waited a warm glow, the scent of cinnamon, and a voice calling her name.",
+          "The northern lights danced above the glacier, green and violet, as if the sky itself were breathing.",
+          "He paused, looked up at the starlit sky, and thought of everyone who had walked this road before him.",
+          "In the little village, candlelight flickered in every window, one by one, until the night turned warm and golden.",
+          "And so the story ended, not with noise, but with quiet, a smile, and a promise to meet again."
+        ]
+      }
     };
 
     var I18N = {
@@ -388,7 +468,7 @@
       role: "own_voice",
       deliveryStyle: "warm_calm",
       index: 0,
-      clips: { is: {}, en: {} },
+      clips: {},
       recording: false,
       recorder: null,
       stream: null,
@@ -401,8 +481,18 @@
 
     function $(id) { return document.getElementById(id); }
     function t(key) { return (I18N[state.uiLang] && I18N[state.uiLang][key]) || I18N.is[key] || key; }
-    function prompts() { return PROMPTS[state.recLang]; }
-    function clipMap() { return state.clips[state.recLang]; }
+    // Each delivery style has its own 10 prompts per language, and recordings are
+    // kept separately for every language + style pair so clips never mix styles.
+    function prompts() {
+      var byStyle = PROMPTS[state.deliveryStyle] || PROMPTS.warm_calm;
+      return byStyle[state.recLang] || byStyle.is;
+    }
+    function clipKey() { return state.recLang + ":" + state.deliveryStyle; }
+    function clipMap() {
+      var k = clipKey();
+      if (!state.clips[k]) state.clips[k] = {};
+      return state.clips[k];
+    }
 
     function showBanner(id, msg, isErr) {
       var el = $(id);
@@ -566,6 +656,8 @@
           clips[idx] = {
             index: idx + 1,
             prompt: prompts()[idx],
+            deliveryStyle: state.deliveryStyle,
+            recLang: state.recLang,
             blob: blob,
             url: URL.createObjectURL(blob),
             mimeType: finalMime,
@@ -599,6 +691,8 @@
           index: c.index,
           filename: c.filename,
           prompt: c.prompt,
+          delivery_style: c.deliveryStyle || state.deliveryStyle,
+          language: (c.recLang || state.recLang) === "en" ? "en-US" : "is-IS",
           mime_type: c.mimeType,
           size_bytes: c.blob.size,
           duration_sec: Number(c.durationSec.toFixed(2)),
@@ -751,12 +845,15 @@
 
     document.querySelectorAll("#styleRow [data-style]").forEach(function (btn) {
       btn.addEventListener("click", function () {
-        state.deliveryStyle = btn.getAttribute("data-style") || "warm_calm";
+        if (state.recording) return;
+        var nextStyle = btn.getAttribute("data-style") || "warm_calm";
+        if (nextStyle !== state.deliveryStyle) { state.deliveryStyle = nextStyle; state.index = 0; showBanner("recStatus", ""); }
         document.querySelectorAll("#styleRow [data-style]").forEach(function (other) {
           var on = other === btn;
           other.classList.toggle("active", on);
           other.setAttribute("aria-pressed", on ? "true" : "false");
         });
+        renderPrompt();
       });
     });
 
@@ -807,7 +904,7 @@
         });
       })).then(function () {
         var zipBlob = buildZip(entries);
-        var packName = "lestramenni-voice-" + slug(manifest.speaker_name) + "-" + state.recLang + ".zip";
+        var packName = "lestramenni-voice-" + slug(manifest.speaker_name) + "-" + state.recLang + "-" + state.deliveryStyle + ".zip";
         triggerDownload(zipBlob, packName);
         showBanner("exportStatus", t("exportDone").replace("{count}", String(keys.length)), false);
       });
