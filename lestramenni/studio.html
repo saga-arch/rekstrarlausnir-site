@@ -76,6 +76,25 @@
       color: var(--ink);
       margin: 10px 0 14px;
     }
+    .mood-cue {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      max-width: 100%;
+      box-sizing: border-box;
+      margin: 2px 0 0;
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: #e6f1f3;
+      border: 1px solid #bcd6db;
+      color: var(--teal-dark);
+      font-weight: 700;
+      font-size: 0.95rem;
+      line-height: 1.35;
+    }
+    .mood-cue::before { content: "🎭"; font-size: 1rem; }
+    .mood-cue.baseline { background: #f3efe6; border-color: var(--line); color: var(--muted); }
+    .mood-cue.baseline::before { content: "🎙️"; }
     .meter-wrap { margin: 10px 0 14px; }
     .meter-track {
       height: 14px;
@@ -223,6 +242,8 @@
       </div>
 
       <div class="pill-row" id="pillRow"></div>
+
+      <div class="mood-cue" id="moodCue" aria-live="polite"></div>
 
       <div class="prompt-box" id="promptText"></div>
 
@@ -409,6 +430,120 @@
       }
     };
 
+
+    // Mood / scene direction cues shown above each prompt, so the reader knows
+    // the genre and feeling of the sentence. One cue per sentence, same order.
+    var BASELINE_MOOD = {
+      is: "Grunntexti — lestu í valdum stíl",
+      en: "Baseline text — read in your chosen style"
+    };
+    var MOODS = {
+      warm_calm: {
+        is: [
+          "Hlý kveðja · róleg og bjóðandi",
+          "Hlý umhyggja · mjúk og notaleg",
+          "Róleg lýsing · lágvær og kyrr",
+          "Hlý huggun · mild og hlustandi",
+          "Róleg leiðsögn · létt og vinaleg",
+          "Hlý heimilisstemning · notaleg og brosandi",
+          "Róleg leiðsögn · hæg og slakandi",
+          "Hlý kveðja · innileg og glöð",
+          "Kvöldsaga · lág og vinaleg",
+          "Hlý góðanóttarkveðja · mjúk og friðsæl"
+        ],
+        en: [
+          "Warm welcome · calm & inviting",
+          "Warm care · soft & cozy",
+          "Calm description · quiet & still",
+          "Gentle comfort · mild & listening",
+          "Calm guidance · light & friendly",
+          "Warm home feeling · cozy & smiling",
+          "Calm guidance · slow & relaxing",
+          "Warm greeting · heartfelt & happy",
+          "Bedtime story · low & friendly",
+          "Warm good-night · soft & peaceful"
+        ]
+      },
+      formal_serious: {
+        is: [
+          "Formleg tilkynning · skýr og hlutlaus",
+          "Formleg fundarboðun · nákvæm og róleg",
+          "Formleg fjárhagsupplýsing · skýr og ákveðin",
+          "Formleg fyrirmæli · ákveðin og skýr",
+          "Formleg ákvörðun · alvarleg og skýr",
+          "Formleg beiðni · kurteis og nákvæm",
+          "Formleg takmörkun · alvarleg og ákveðin",
+          "Formleg skýrsla · hlutlaus og skýr",
+          "Formlegur frestur · skýr og ákveðinn",
+          "Formleg lokakveðja · kurteis og virðuleg"
+        ],
+        en: [
+          "Formal notice · clear & neutral",
+          "Formal meeting notice · precise & calm",
+          "Formal financial detail · clear & firm",
+          "Formal instruction · firm & clear",
+          "Formal decision · serious & clear",
+          "Formal request · polite & precise",
+          "Formal restriction · serious & firm",
+          "Formal report · neutral & clear",
+          "Formal deadline · clear & firm",
+          "Formal closing · polite & respectful"
+        ]
+      },
+      news_briefing: {
+        is: [
+          "Fréttalestur — skýr og ákveðinn",
+          "Veðurfréttir — hlutlaus og skýr",
+          "Innlendar fréttir — hlutlaus og skýr",
+          "Efnahagsfréttir — skýr og hlutlaus",
+          "Samgöngufréttir — skýr og upplýsandi",
+          "Íþróttafréttir — skýr og lífleg",
+          "Fréttalestur — ákveðinn og skýr",
+          "Viðskiptafréttir — hlutlaus og skýr",
+          "Kynning á kvöldfréttum — skýr og róleg",
+          "Fréttalok — skýr og vinaleg"
+        ],
+        en: [
+          "News reading — clear & firm",
+          "Weather report — neutral & clear",
+          "Domestic news — neutral & clear",
+          "Economy news — clear & neutral",
+          "Traffic news — clear & informative",
+          "Sports news — clear & lively",
+          "News reading — firm & clear",
+          "Business news — neutral & clear",
+          "Late-news preview — clear & calm",
+          "News sign-off — clear & friendly"
+        ]
+      },
+      storytelling: {
+        is: [
+          "Ævintýri · töfrandi og róleg",
+          "Kvöldsaga · mjúk og hugljúf",
+          "Létt spenna · lágmælt og dulúðug",
+          "Róleg sjóferðasaga · dreymin og lágvær",
+          "Ævintýri í skógi · forvitin og hljóðlát",
+          "Létt spenna · undrun sem verður hlý og notaleg",
+          "Töfrandi náttúrusaga · undrandi og hlý",
+          "Íhugul saga · róleg og virðuleg",
+          "Hlý kvöldsaga í þorpi · notaleg og gullin",
+          "Hlý sögulok · brosandi og friðsæl"
+        ],
+        en: [
+          "Fairy tale · magical & gentle",
+          "Bedtime story · soft & soothing",
+          "Gentle suspense · hushed & mysterious",
+          "Quiet sea tale · dreamy & low",
+          "Forest adventure · curious & quiet",
+          "Gentle suspense · a surprise that turns warm",
+          "Magical nature tale · wondering & warm",
+          "Reflective story · calm & dignified",
+          "Warm village bedtime story · cozy & golden",
+          "Warm story ending · smiling & peaceful"
+        ]
+      }
+    };
+
     var I18N = {
       is: {
         backLink: "← Til baka í Lestramenni",
@@ -531,6 +666,14 @@
       var byStyle = PROMPTS[state.deliveryStyle] || PROMPTS.warm_calm;
       return byStyle[state.recLang] || byStyle.is;
     }
+    // Cue follows the recording language, so it matches the sentence being read.
+    function moodFor(i) {
+      var lang = state.recLang === "en" ? "en" : "is";
+      if (state.promptRound === "round1_baseline") return BASELINE_MOOD[lang];
+      var byStyle = MOODS[state.deliveryStyle] || MOODS.warm_calm;
+      var list = byStyle[lang] || byStyle.is;
+      return list[i] || "";
+    }
     // Recordings are kept separately for every language + style + round combination.
     function clipKey() { return state.recLang + ":" + state.deliveryStyle + ":" + state.promptRound; }
     function clipMap() {
@@ -568,6 +711,9 @@
       $("promptCounter").textContent = t("promptOf").replace("{n}", state.index + 1).replace("{total}", list.length);
       $("progressFill").style.width = Math.round((done / list.length) * 100) + "%";
       $("promptText").textContent = list[state.index];
+      var moodEl = $("moodCue");
+      moodEl.textContent = moodFor(state.index);
+      moodEl.classList.toggle("baseline", state.promptRound === "round1_baseline");
 
       var pills = $("pillRow");
       pills.innerHTML = "";
@@ -701,6 +847,7 @@
           clips[idx] = {
             index: idx + 1,
             prompt: prompts()[idx],
+            promptMood: moodFor(idx),
             deliveryStyle: state.deliveryStyle,
             recLang: state.recLang,
             promptRound: state.promptRound,
@@ -737,6 +884,7 @@
           index: c.index,
           filename: c.filename,
           prompt: c.prompt,
+          prompt_mood: c.promptMood || moodFor(i),
           delivery_style: c.deliveryStyle || state.deliveryStyle,
           prompt_round: c.promptRound || state.promptRound,
           language: (c.recLang || state.recLang) === "en" ? "en-US" : "is-IS",
